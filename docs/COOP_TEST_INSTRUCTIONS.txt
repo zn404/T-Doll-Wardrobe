@@ -1,0 +1,34 @@
+T-Doll Wardrobe v0.12.2 联机测试包说明 / Co-op Test Package
+
+安装 / Install
+1. 关闭游戏。
+2. 先停用或取消订阅旧的 T-Doll Wardrobe 工坊版本，避免同时加载两份。
+3. 解压本压缩包，把里面的 `TDoll Skin` 文件夹放进：
+   `ZERO Sievert\Mods\`
+   最终路径应为：
+   `ZERO Sievert\Mods\TDoll Skin\meta.ini`
+4. 启动游戏，在 Mods 菜单里启用 `T-Doll Wardrobe`。
+   确认版本显示为 `v0.12.2`，联机标记为 required。
+5. 你和朋友需要使用同一份测试包（同版本、同文件内容），双方都启用后再联机。
+
+English
+1. Close the game.
+2. Disable or unsubscribe the old Steam Workshop version of T-Doll Wardrobe first so two copies are not loaded.
+3. Extract this zip and place the `TDoll Skin` folder into:
+   `ZERO Sievert\Mods\`
+   Expected path:
+   `ZERO Sievert\Mods\TDoll Skin\meta.ini`
+4. Start the game and enable `T-Doll Wardrobe` in the Mods menu.
+   The version should be `v0.12.2` and the mod is required for co-op.
+5. Both the host and the guest must use this same test package with the same files before joining.
+
+建议测试 / Suggested checks
+- 主机与朋友先后加入后，检查队友是否显示 T-Doll 站立与奔跑外观。
+- 在衣橱中切换固定外观，确认另一台机器上的队友外观同步变化。
+- 使用随枪切换并更换主武器，确认另一台机器上的外观同步变化。
+- 测试队友退出后重新加入，以及较晚加入的情况。
+- 测试拖拽装备与切换武器时是否不再出现 equipment_changed 超时。
+- 「其他Mod护甲：关闭」时装备 Lazar armor，确认玩家仍显示 T-Doll，且 Boss 拉扎尔保持原版外观。
+- 本次修复仅对原版护甲跳过 ItemArmorSetSprite*；其他 mod 新增护甲仍保留兼容。
+
+- 测试快捷栏快速补货：背包放多组止血凝胶，快捷栏 1 一组，连续使用并观察是否仍触发 equipment_changed 超时。

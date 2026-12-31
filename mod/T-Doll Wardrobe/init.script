@@ -1,0 +1,1549 @@
+-- TDoll Skin v0.12.2 : init.script
+-- 16x16 chibi body replacement drawn after Girls' Frontline official art.
+-- Sprites: 45 T-Doll skins (gfl_*), each idle 2 / run 3 / dead 1 frames.
+-- Character Pack API v1: TDollWardrobe_ApiVersion / TDollWardrobe_RegisterPack_v1.
+-- Two ways to pick the look:
+--   gun mode   - weapon_changed swaps the look to match the held gun (m4a1 -> M4, as_val -> AS Val, m1a -> M14, val_heavy -> AS Val MOD3)
+--   fixed mode - picked from the Closet button on the stash screen, ignores the gun
+-- State lives in the mod's own save data ("tdoll_mode" = "gun"/"fixed", "tdoll_skin" = prefix).
+-- FileData is only read/written inside game events, never at load.
+
+ScriptExecute("scripts/gfl_m4a1.script")
+ScriptExecute("scripts/gfl_asval.script")
+ScriptExecute("scripts/gfl_m14.script")
+ScriptExecute("scripts/gfl_valh.script")
+ScriptExecute("scripts/gfl_aa12.script")
+ScriptExecute("scripts/gfl_ak12.script")
+ScriptExecute("scripts/gfl_ak15.script")
+ScriptExecute("scripts/gfl_ak74m.script")
+ScriptExecute("scripts/gfl_ak74u.script")
+ScriptExecute("scripts/gfl_ak47.script")
+ScriptExecute("scripts/gfl_aps.script")
+ScriptExecute("scripts/gfl_sr3mp.script")
+ScriptExecute("scripts/gfl_a91.script")
+ScriptExecute("scripts/gfl_ash12.script")
+ScriptExecute("scripts/gfl_aug.script")
+ScriptExecute("scripts/gfl_f2000.script")
+ScriptExecute("scripts/gfl_famas.script")
+ScriptExecute("scripts/gfl_fn57.script")
+ScriptExecute("scripts/gfl_g36.script")
+ScriptExecute("scripts/gfl_g17.script")
+ScriptExecute("scripts/gfl_groza.script")
+ScriptExecute("scripts/gfl_m1911.script")
+ScriptExecute("scripts/gfl_makarov.script")
+ScriptExecute("scripts/gfl_mosin.script")
+ScriptExecute("scripts/gfl_mp5.script")
+ScriptExecute("scripts/gfl_p90.script")
+ScriptExecute("scripts/gfl_deagle.script")
+ScriptExecute("scripts/gfl_pp19.script")
+ScriptExecute("scripts/gfl_vityaz.script")
+ScriptExecute("scripts/gfl_ppsh.script")
+ScriptExecute("scripts/gfl_pk.script")
+ScriptExecute("scripts/gfl_rpk16.script")
+ScriptExecute("scripts/gfl_saiga12.script")
+ScriptExecute("scripts/gfl_scarh.script")
+ScriptExecute("scripts/gfl_scarl.script")
+ScriptExecute("scripts/gfl_skorpion.script")
+ScriptExecute("scripts/gfl_spas12.script")
+ScriptExecute("scripts/gfl_sv98.script")
+ScriptExecute("scripts/gfl_svd.script")
+ScriptExecute("scripts/gfl_ump45.script")
+ScriptExecute("scripts/gfl_vector.script")
+ScriptExecute("scripts/gfl_m82a1.script")
+ScriptExecute("scripts/gfl_sks.script")
+ScriptExecute("scripts/gfl_tokarev.script")
+ScriptExecute("scripts/gfl_ppsh_rot.script")
+
+let _idle = SpriteFromKey("gfl_m4_idle")
+let _run = SpriteFromKey("gfl_m4_run")
+let _dead = SpriteFromKey("gfl_m4_dead")
+let _v_idle = SpriteFromKey("gfl_asv_idle")
+let _v_run = SpriteFromKey("gfl_asv_run")
+let _v_dead = SpriteFromKey("gfl_asv_dead")
+let _m_idle = SpriteFromKey("gfl_m14_idle")
+let _m_run = SpriteFromKey("gfl_m14_run")
+let _m_dead = SpriteFromKey("gfl_m14_dead")
+let _h_idle = SpriteFromKey("gfl_valh_idle")
+let _h_run = SpriteFromKey("gfl_valh_run")
+let _h_dead = SpriteFromKey("gfl_valh_dead")
+
+let _missing = 0
+if ( _idle == -1 ) { _missing += 1 }
+if ( _run == -1 ) { _missing += 1 }
+if ( _dead == -1 ) { _missing += 1 }
+if ( _v_idle == -1 ) { _missing += 1 }
+if ( _v_run == -1 ) { _missing += 1 }
+if ( _v_dead == -1 ) { _missing += 1 }
+if ( _m_idle == -1 ) { _missing += 1 }
+if ( _m_run == -1 ) { _missing += 1 }
+if ( _m_dead == -1 ) { _missing += 1 }
+if ( _h_idle == -1 ) { _missing += 1 }
+if ( _h_run == -1 ) { _missing += 1 }
+if ( _h_dead == -1 ) { _missing += 1 }
+
+if ( _missing > 0 ) {
+    ShowMessage("[TDoll Skin] sprite creation failed: m4=" + String(_idle) + "/" + String(_run) + "/" + String(_dead) + " val=" + String(_v_idle) + "/" + String(_v_run) + "/" + String(_v_dead) + " m14=" + String(_m_idle) + "/" + String(_m_run) + "/" + String(_m_dead) + " valh=" + String(_h_idle) + "/" + String(_h_run) + "/" + String(_h_dead))
+} else {
+    _st_panel = 0
+    _st_page = 1
+    _st_other = 0
+    _st_mode = "gun"
+    _st_skin = "gfl_m4"
+    _st_last = "gfl_m4"
+    _st_lang = "zh"
+    _st_death = 0
+    _st_death_skin = "gfl_m4"
+    _st_armor_id = ""
+
+    _wardrobe_base = [
+        ["gfl_a91", "9E-91", "9E-91"],
+        ["gfl_pp19", "BB 19 MOOSE", "BB 19 MOOSE"],
+        ["gfl_vityaz", "BB 19 MOOSE", "BB 19 MOOSE"],
+        ["gfl_ppsh", "BBsH 41", "BBsH 41"],
+        ["gfl_m82a1", "Carret N82", "Carret N82"],
+        ["gfl_aa12", "CC12", "CC12"],
+        ["gfl_ak12", "EC 12", "EC 12"],
+        ["gfl_ak15", "EC 15", "EC 15"],
+        ["gfl_ak74m", "EC 74", "EC 74"],
+        ["gfl_ak74u", "EC 74U", "EC 74U"],
+        ["gfl_ak47", "ECM", "ECM"],
+        ["gfl_aps", "ETS", "ETS"],
+        ["gfl_p90", "F90", "F90"],
+        ["gfl_famas", "Fanaz", "Fanaz"],
+        ["gfl_svd", "FRD", "FRD"],
+        ["gfl_g36", "G76", "G76"],
+        ["gfl_groza", "Grusa 1", "Grusa 1"],
+        ["gfl_sks", "MKM", "MKM"],
+        ["gfl_m14", "N1o", "N1o"],
+        ["gfl_m1911", "N45O1", "N45O1"],
+        ["gfl_m4", "N4o1", "N4o1"],
+        ["gfl_mp5", "NB5", "NB5"],
+        ["gfl_mosin", "Nozin Makant", "Nozin Makant"],
+        ["gfl_aug", "OUG", "OUG"],
+        ["gfl_saiga12", "Paiga-12", "Paiga-12"],
+        ["gfl_pk", "PMK", "PMK"],
+        ["gfl_makarov", "PN Pokarov", "PN Pokarov"],
+        ["gfl_tokarev", "PP Kokarev", "PP Kokarev"],
+        ["gfl_rpk16", "PRK 16", "PRK 16"],
+        ["gfl_f2000", "RP 2000", "RP 2000"],
+        ["gfl_fn57", "RP 57", "RP 57"],
+        ["gfl_ash12", "Sha-12", "Sha-12"],
+        ["gfl_scarh", "Skop H", "Skop H"],
+        ["gfl_scarl", "Skop L", "Skop L"],
+        ["gfl_sr3mp", "SP-3NB", "SP-3NB"],
+        ["gfl_skorpion", "Spyder", "Spyder"],
+        ["gfl_spas12", "Stas 12", "Stas 12"],
+        ["gfl_g17", "Vlok 17", "Vlok 17"],
+        ["gfl_ump45", "VNP", "VNP"],
+        ["gfl_vector", "VRIZZ Sector .45 ACP", "VRIZZ Sector .45 ACP"],
+        ["gfl_sv98", "VS-98", "VS-98"],
+        ["gfl_asv", "ZZ VEL", "ZZ VEL"],
+        ["gfl_valh", "ZZ VEL重型版", "ZZ VEL Heavy"],
+        ["gfl_ppsh_rot", "腐王 BBsH", "Rotking BBsH"],
+        ["gfl_deagle", "手枪 .50 BMG", "Pistol .50 BMG"]
+    ]
+    _wardrobe_packs = []
+    _wardrobe_all = []
+    _wardrobe_pages = 1
+    _pack_prefixes = []
+    _pack_triplets = []
+
+    _vanilla_armors = [
+        "armor_arman",
+        "armor_bandit_1",
+        "armor_bandit_2",
+        "armor_bandit_3",
+        "armor_bandit_4",
+        "armor_bandit_5",
+        "armor_bandit_6",
+        "armor_bandit_7",
+        "armor_boss_city",
+        "armor_boss_condo",
+        "armor_bulletproof",
+        "armor_end_game",
+        "armor_faction1_0",
+        "armor_faction1_1",
+        "armor_faction1_2",
+        "armor_faction1_cyclops",
+        "armor_faction1_hazard",
+        "armor_faction1_heavy",
+        "armor_faction1_recon",
+        "armor_faction1_standard_0",
+        "armor_faction2_0",
+        "armor_faction2_1",
+        "armor_faction2_2",
+        "armor_faction2_cyclops",
+        "armor_faction2_hazard",
+        "armor_faction2_heavy",
+        "armor_faction2_recon",
+        "armor_faction2_standard_0",
+        "armor_ghillie",
+        "armor_horizon",
+        "armor_horizon_boss",
+        "armor_hunter",
+        "armor_killa",
+        "armor_killa_2",
+        "armor_lazar",
+        "armor_loner_0",
+        "armor_loner_1",
+        "armor_loner_2",
+        "armor_loner_3",
+        "armor_loner_coat",
+        "armor_loner_cyclops",
+        "armor_loner_heavy",
+        "armor_loner_recon",
+        "armor_m_1",
+        "armor_m_2",
+        "armor_m_3",
+        "armor_natale",
+        "armor_novice",
+        "armor_orel",
+        "armor_police",
+        "armor_pumpkin",
+        "armor_rotking",
+        "armor_scientist_1",
+        "armor_scientist_2",
+        "armor_scientist_3",
+        "armor_scientist_hazard",
+        "armor_seva",
+        "armor_un_1",
+        "armor_un_2",
+        "armor_un_3",
+        "armor_watcher_0",
+        "armor_watcher_1",
+        "armor_watcher_2",
+        "armor_watcher_3",
+        "armor_watcher_cyclops",
+        "armor_watcher_devil"
+    ]
+    _is_vanilla_armor = func(_id) {
+        let _i = 0
+        while ( _i < ArrayLength(_vanilla_armors) ) {
+            if ( _vanilla_armors[_i] == _id ) { return true }
+            _i += 1
+        }
+        return false
+    }
+
+    _skin_sprite = func(_pfx, _part) {
+        let _i = 0
+        while ( _i < ArrayLength(_pack_prefixes) ) {
+            if ( _pack_prefixes[_i] == _pfx ) {
+                let _t = _pack_triplets[_i]
+                if ( _part == "idle" ) { return _t[0] }
+                if ( _part == "run" ) { return _t[1] }
+                return _t[2]
+            }
+            _i += 1
+        }
+        return SpriteFromKey(_pfx + "_" + _part)
+    }
+
+    _apply_armor_override = func(_sp_i, _sp_r, _sp_d) {
+        let _armor = EquipmentGet("armor")
+        if ( _armor == undefined ) {
+            _st_armor_id = ""
+            return
+        }
+        _st_armor_id = _armor.item
+        if ( _st_other != 0 ) { return }
+        if ( _is_vanilla_armor(_armor.item) ) { return }
+        ItemArmorSetSpriteIdle(_armor.item, _sp_i)
+        ItemArmorSetSpriteRun(_armor.item, _sp_r)
+        ItemArmorSetSpriteDead(_armor.item, _sp_d)
+    }
+
+    _apply_slot_skin = func(_slot, _pfx) {
+        let _sp_i = _skin_sprite(_pfx, "idle")
+        let _sp_r = _skin_sprite(_pfx, "run")
+        let _sp_d = _skin_sprite(_pfx, "dead")
+        if ( _sp_i != -1 and _sp_r != -1 and _sp_d != -1 ) {
+            let _sets = [
+        ["s_arman_idle", "s_arman_move", "s_arman_dead"],
+        ["s_bandit_boss_idle", "s_bandit_boss_run", "s_bandit_boss_dead"],
+        ["s_bandit_boss_outpost_idle", "s_bandit_boss_outpost_run", "s_bandit_boss_outpost_dead"],
+        ["s_bandit_coat_idle", "s_bandit_coat_move", "s_bandit_coat_dead"],
+        ["s_bandit_expert_idle", "s_bandit_expert_run", "s_bandit_expert_dead"],
+        ["s_bandit_master_idle", "s_bandit_master_run", "s_bandit_master_dead"],
+        ["s_bandit_novice_idle", "s_bandit_novice_run", "s_bandit_novice_dead"],
+        ["s_bandit_regular_idle", "s_bandit_regular_run", "s_bandit_regular_dead"],
+        ["s_bandit_scrap_1_idle", "s_bandit_scrap_1_move", "s_bandit_scrap_1_dead"],
+        ["s_bandit_scrap_2_idle", "s_bandit_scrap_2_move", "s_bandit_scrap_2_dead"],
+        ["s_boss_city_idle", "s_boss_city_move", "s_boss_city_dead"],
+        ["s_boss_condo_idle", "s_boss_condo_move", "s_boss_condo_dead"],
+        ["s_boss_rotking_idle", "s_boss_rotking_move", "s_boss_rotking_dead"],
+        ["s_cc_cyclops_idle", "s_cc_cyclops_move", "s_cc_cyclops_dead"],
+        ["s_cc_hazard_idle", "s_cc_hazard_move", "s_cc_hazard_dead"],
+        ["s_cc_heavy_idle", "s_cc_heavy_move", "s_cc_heavy_dead"],
+        ["s_cc_recon_idle", "s_cc_recon_move", "s_cc_recon_dead"],
+        ["s_cc_standard_0_idle", "s_cc_standard_0_move", "s_cc_standard_0_dead"],
+        ["s_cc_standard_1_idle", "s_cc_standard_1_move", "s_cc_standard_1_dead"],
+        ["s_cc_standard_2_idle", "s_cc_standard_2_move", "s_cc_standard_2_dead"],
+        ["s_cc_standard_3_idle", "s_cc_standard_3_move", "s_cc_standard_3_dead"],
+        ["s_ga_cyclops_idle", "s_ga_cyclops_move", "s_ga_cyclops_dead"],
+        ["s_ga_hazard_idle", "s_ga_hazard_move", "s_ga_hazard_dead"],
+        ["s_ga_heavy_idle", "s_ga_heavy_move", "s_ga_heavy_dead"],
+        ["s_ga_recon_idle", "s_ga_recon_move", "s_ga_recon_dead"],
+        ["s_ga_standard_0_idle", "s_ga_standard_0_move", "s_ga_standard_0_dead"],
+        ["s_ga_standard_1_idle", "s_ga_standard_1_move", "s_ga_standard_1_dead"],
+        ["s_ga_standard_2_idle", "s_ga_standard_2_move", "s_ga_standard_2_dead"],
+        ["s_ga_standard_3_idle", "s_ga_standard_3_move", "s_ga_standard_3_dead"],
+        ["s_ghillie_idle", "s_ghillie_run", "s_ghillie_dead"],
+        ["s_horizon_boss_idle", "s_horizon_boss_move", "s_horizon_boss_dead"],
+        ["s_horizon_idle", "s_horizon_move", "s_horizon_dead"],
+        ["s_hunter_coat_idle", "s_hunter_coat_move", "s_hunter_coat_dead"],
+        ["s_hunter_cyclops_idle", "s_hunter_cyclops_move", "s_hunter_cyclops_dead"],
+        ["s_hunter_heavy_idle", "s_hunter_heavy_move", "s_hunter_heavy_dead"],
+        ["s_hunter_recon_idle", "s_hunter_recon_move", "s_hunter_recon_dead"],
+        ["s_hunter_standard_0_idle", "s_hunter_standard_0_move", "s_hunter_standard_0_dead"],
+        ["s_hunter_standard_1_idle", "s_hunter_standard_1_move", "s_hunter_standard_1_dead"],
+        ["s_hunter_standard_2_idle", "s_hunter_standard_2_move", "s_hunter_standard_2_dead"],
+        ["s_hunter_standard_3_idle", "s_hunter_standard_3_move", "s_hunter_standard_3_dead"],
+        ["s_killa_2_idle", "s_killa_2_move", "s_killa_2_dead"],
+        ["s_killa_idle", "s_killa_move", "s_killa_dead"],
+        ["s_pg_end_game_idle", "s_pg_end_game_move", "s_pg_end_game_dead"],
+        ["s_pg_hunter_idle", "s_pg_hunter_move", "s_pg_hunter_dead"],
+        ["s_pg_m1_idle", "s_pg_m1_run", "s_pg_m1_dead"],
+        ["s_pg_m3_idle", "s_pg_m3_run", "s_pg_m3_dead"],
+        ["s_pg_natale_idle", "s_pg_natale_move", "s_pg_natale_dead"],
+        ["s_pg_police_idle", "s_pg_police_move", "s_pg_police_dead"],
+        ["s_pg_scientist_1_idle", "s_pg_scientist_1_run", "s_pg_scientist_1_dead"],
+        ["s_pg_scientist_2_idle", "s_pg_scientist_2_run", "s_pg_scientist_2_dead"],
+        ["s_pg_scientist_3_idle", "s_pg_scientist_3_run", "s_pg_scientist_3_dead"],
+        ["s_pg1_idle", "s_pg1_run", "s_pg1_dead"],
+        ["s_pumpkin_idle", "s_pumpkin_move", "s_pumpkin_dead"],
+        ["s_scientist_hazard_idle", "s_scientist_hazard_move", "s_scientist_hazard_dead"],
+        ["s_seva_idle", "s_seva_move", "s_seva_dead"],
+        ["s_un_1_idle", "s_un_1_move", "s_un_1_dead"],
+        ["s_un_2_idle", "s_un_2_move", "s_un_2_dead"],
+        ["s_un_3_idle", "s_un_3_move", "s_un_3_dead"],
+        ["s_watcher_1_idle", "s_watcher_1_move", "s_watcher_1_dead"],
+        ["s_watcher_2_idle", "s_watcher_2_move", "s_watcher_2_dead"],
+        ["s_watcher_3_idle", "s_watcher_3_move", "s_watcher_3_dead"],
+        ["s_watcher_cyclops_idle", "s_watcher_cyclops_move", "s_watcher_cyclops_dead"],
+        ["s_watcher_devil_idle", "s_watcher_devil_move", "s_watcher_devil_dead"]
+            ]
+            let _i = 0
+            while ( _i < ArrayLength(_sets) ) {
+                let _s = _sets[_i]
+                PlayerSetSpriteSwap(_slot, SpriteGet(_s[0]), _sp_i)
+                PlayerSetSpriteSwap(_slot, SpriteGet(_s[1]), _sp_r)
+                PlayerSetSpriteSwap(_slot, SpriteGet(_s[2]), _sp_d)
+                _i += 1
+            }
+        }
+    }
+
+    _publish_my_skin = func() {
+        if ( CoopIsActive() ) {
+            let _pfx = _st_last
+            if ( _st_mode == "fixed" ) { _pfx = _st_skin }
+            if ( _pfx == "" ) { _pfx = "gfl_m4" }
+            CoopPlayerStateSet("tdoll_skin", _pfx)
+        }
+    }
+
+    _apply_all_coop = func() {
+        let _players = CoopGetPlayers()
+        let _i = 0
+        while ( _i < ArrayLength(_players) ) {
+            let _s = _players[_i]
+            if ( _s != CoopGetLocalSlot() ) {
+                let _pfx = CoopPlayerStateGet(_s, "tdoll_skin", "gfl_m4")
+                if ( _pfx != "" ) { _apply_slot_skin(_s, _pfx) }
+            }
+            _i += 1
+        }
+    }
+
+    _rebuild_wardrobe = func() {
+        let _list = []
+        let _i = 0
+        while ( _i < ArrayLength(_wardrobe_base) ) {
+            ArrayPush(_list, _wardrobe_base[_i])
+            _i += 1
+        }
+        let _p = 0
+        while ( _p < ArrayLength(_wardrobe_packs) ) {
+            let _pack = _wardrobe_packs[_p]
+            let _j = 0
+            while ( _j < ArrayLength(_pack.skins) ) {
+                ArrayPush(_list, _pack.skins[_j])
+                _j += 1
+            }
+            _p += 1
+        }
+        _wardrobe_all = _list
+        let _count = ArrayLength(_list)
+        _wardrobe_pages = (_count + 11) // 12
+        if ( _wardrobe_pages < 1 ) { _wardrobe_pages = 1 }
+    }
+
+    _pack_exists = func(_id) {
+        let _p = 0
+        while ( _p < ArrayLength(_wardrobe_packs) ) {
+            if ( _wardrobe_packs[_p].id == _id ) { return true }
+            _p += 1
+        }
+        return false
+    }
+
+    ScriptExpose("TDollWardrobe_ApiVersion", func() {
+        return 1
+    })
+
+    -- Extension pack API. Expected argument:
+    -- { id: "my.pack", skins: [ { prefix: "gflx_foo", name_zh: "...", name_en: "...",
+    --     idle: SpriteFromKey("gflx_foo_idle"), run: SpriteFromKey("gflx_foo_run"), dead: SpriteFromKey("gflx_foo_dead") }, ... ] }
+    ScriptExpose("TDollWardrobe_RegisterPack_v1", func(_pack) {
+        if ( _pack == undefined ) { return false }
+        let _id = _pack.id
+        if ( _id == undefined or _id == "" ) { return false }
+        if ( _pack_exists(_id) ) { return false }
+        let _skins = _pack.skins
+        if ( _skins == undefined ) { return false }
+        let _clean = []
+        let _i = 0
+        while ( _i < ArrayLength(_skins) ) {
+            let _sk = _skins[_i]
+            if ( _sk != undefined ) {
+                let _pfx = _sk.prefix
+                if ( _pfx != undefined and _pfx != "" ) {
+                    let _dup = 0
+                    let _k = 0
+                    while ( _k < ArrayLength(_wardrobe_all) ) {
+                        if ( _wardrobe_all[_k][0] == _pfx ) { _dup = 1 }
+                        _k += 1
+                    }
+                    let _m = 0
+                    while ( _m < ArrayLength(_clean) ) {
+                        if ( _clean[_m][0] == _pfx ) { _dup = 1 }
+                        _m += 1
+                    }
+                    if ( _dup == 0 ) {
+                        let _si = _sk.idle
+                        let _sr = _sk.run
+                        let _sd = _sk.dead
+                        if ( IsNumber(_si) and IsNumber(_sr) and IsNumber(_sd) and _si != -1 and _sr != -1 and _sd != -1 ) {
+                            let _zh = _sk.name_zh
+                            let _en = _sk.name_en
+                            if ( _zh == undefined or _zh == "" ) { _zh = _pfx }
+                            if ( _en == undefined or _en == "" ) { _en = String(_zh) }
+                            ArrayPush(_pack_prefixes, String(_pfx))
+                            ArrayPush(_pack_triplets, [_si, _sr, _sd])
+                            ArrayPush(_clean, [String(_pfx), String(_zh), String(_en)])
+                        }
+                    }
+                }
+            }
+            _i += 1
+        }
+        if ( ArrayLength(_clean) == 0 ) { return false }
+        ArrayPush(_wardrobe_packs, { id: _id, skins: _clean })
+        _rebuild_wardrobe()
+        return true
+    })
+
+    _rebuild_wardrobe()
+
+    -- First apply at load, straight at top level (known to work since v0.1.1).
+    let _slot0 = CoopGetLocalSlot()
+    let _ok0 = 0
+    let _sets0 = [
+        ["s_arman_idle", "s_arman_move", "s_arman_dead"],
+        ["s_bandit_boss_idle", "s_bandit_boss_run", "s_bandit_boss_dead"],
+        ["s_bandit_boss_outpost_idle", "s_bandit_boss_outpost_run", "s_bandit_boss_outpost_dead"],
+        ["s_bandit_coat_idle", "s_bandit_coat_move", "s_bandit_coat_dead"],
+        ["s_bandit_expert_idle", "s_bandit_expert_run", "s_bandit_expert_dead"],
+        ["s_bandit_master_idle", "s_bandit_master_run", "s_bandit_master_dead"],
+        ["s_bandit_novice_idle", "s_bandit_novice_run", "s_bandit_novice_dead"],
+        ["s_bandit_regular_idle", "s_bandit_regular_run", "s_bandit_regular_dead"],
+        ["s_bandit_scrap_1_idle", "s_bandit_scrap_1_move", "s_bandit_scrap_1_dead"],
+        ["s_bandit_scrap_2_idle", "s_bandit_scrap_2_move", "s_bandit_scrap_2_dead"],
+        ["s_boss_city_idle", "s_boss_city_move", "s_boss_city_dead"],
+        ["s_boss_condo_idle", "s_boss_condo_move", "s_boss_condo_dead"],
+        ["s_boss_rotking_idle", "s_boss_rotking_move", "s_boss_rotking_dead"],
+        ["s_cc_cyclops_idle", "s_cc_cyclops_move", "s_cc_cyclops_dead"],
+        ["s_cc_hazard_idle", "s_cc_hazard_move", "s_cc_hazard_dead"],
+        ["s_cc_heavy_idle", "s_cc_heavy_move", "s_cc_heavy_dead"],
+        ["s_cc_recon_idle", "s_cc_recon_move", "s_cc_recon_dead"],
+        ["s_cc_standard_0_idle", "s_cc_standard_0_move", "s_cc_standard_0_dead"],
+        ["s_cc_standard_1_idle", "s_cc_standard_1_move", "s_cc_standard_1_dead"],
+        ["s_cc_standard_2_idle", "s_cc_standard_2_move", "s_cc_standard_2_dead"],
+        ["s_cc_standard_3_idle", "s_cc_standard_3_move", "s_cc_standard_3_dead"],
+        ["s_ga_cyclops_idle", "s_ga_cyclops_move", "s_ga_cyclops_dead"],
+        ["s_ga_hazard_idle", "s_ga_hazard_move", "s_ga_hazard_dead"],
+        ["s_ga_heavy_idle", "s_ga_heavy_move", "s_ga_heavy_dead"],
+        ["s_ga_recon_idle", "s_ga_recon_move", "s_ga_recon_dead"],
+        ["s_ga_standard_0_idle", "s_ga_standard_0_move", "s_ga_standard_0_dead"],
+        ["s_ga_standard_1_idle", "s_ga_standard_1_move", "s_ga_standard_1_dead"],
+        ["s_ga_standard_2_idle", "s_ga_standard_2_move", "s_ga_standard_2_dead"],
+        ["s_ga_standard_3_idle", "s_ga_standard_3_move", "s_ga_standard_3_dead"],
+        ["s_ghillie_idle", "s_ghillie_run", "s_ghillie_dead"],
+        ["s_horizon_boss_idle", "s_horizon_boss_move", "s_horizon_boss_dead"],
+        ["s_horizon_idle", "s_horizon_move", "s_horizon_dead"],
+        ["s_hunter_coat_idle", "s_hunter_coat_move", "s_hunter_coat_dead"],
+        ["s_hunter_cyclops_idle", "s_hunter_cyclops_move", "s_hunter_cyclops_dead"],
+        ["s_hunter_heavy_idle", "s_hunter_heavy_move", "s_hunter_heavy_dead"],
+        ["s_hunter_recon_idle", "s_hunter_recon_move", "s_hunter_recon_dead"],
+        ["s_hunter_standard_0_idle", "s_hunter_standard_0_move", "s_hunter_standard_0_dead"],
+        ["s_hunter_standard_1_idle", "s_hunter_standard_1_move", "s_hunter_standard_1_dead"],
+        ["s_hunter_standard_2_idle", "s_hunter_standard_2_move", "s_hunter_standard_2_dead"],
+        ["s_hunter_standard_3_idle", "s_hunter_standard_3_move", "s_hunter_standard_3_dead"],
+        ["s_killa_2_idle", "s_killa_2_move", "s_killa_2_dead"],
+        ["s_killa_idle", "s_killa_move", "s_killa_dead"],
+        ["s_pg_end_game_idle", "s_pg_end_game_move", "s_pg_end_game_dead"],
+        ["s_pg_hunter_idle", "s_pg_hunter_move", "s_pg_hunter_dead"],
+        ["s_pg_m1_idle", "s_pg_m1_run", "s_pg_m1_dead"],
+        ["s_pg_m3_idle", "s_pg_m3_run", "s_pg_m3_dead"],
+        ["s_pg_natale_idle", "s_pg_natale_move", "s_pg_natale_dead"],
+        ["s_pg_police_idle", "s_pg_police_move", "s_pg_police_dead"],
+        ["s_pg_scientist_1_idle", "s_pg_scientist_1_run", "s_pg_scientist_1_dead"],
+        ["s_pg_scientist_2_idle", "s_pg_scientist_2_run", "s_pg_scientist_2_dead"],
+        ["s_pg_scientist_3_idle", "s_pg_scientist_3_run", "s_pg_scientist_3_dead"],
+        ["s_pg1_idle", "s_pg1_run", "s_pg1_dead"],
+        ["s_pumpkin_idle", "s_pumpkin_move", "s_pumpkin_dead"],
+        ["s_scientist_hazard_idle", "s_scientist_hazard_move", "s_scientist_hazard_dead"],
+        ["s_seva_idle", "s_seva_move", "s_seva_dead"],
+        ["s_un_1_idle", "s_un_1_move", "s_un_1_dead"],
+        ["s_un_2_idle", "s_un_2_move", "s_un_2_dead"],
+        ["s_un_3_idle", "s_un_3_move", "s_un_3_dead"],
+        ["s_watcher_1_idle", "s_watcher_1_move", "s_watcher_1_dead"],
+        ["s_watcher_2_idle", "s_watcher_2_move", "s_watcher_2_dead"],
+        ["s_watcher_3_idle", "s_watcher_3_move", "s_watcher_3_dead"],
+        ["s_watcher_cyclops_idle", "s_watcher_cyclops_move", "s_watcher_cyclops_dead"],
+        ["s_watcher_devil_idle", "s_watcher_devil_move", "s_watcher_devil_dead"]
+    ]
+    let _i0 = 0
+    let _e0 = EquipmentGet("primary")
+    if ( _e0 != undefined ) {
+        let _pfx0 = ""
+        if ( _e0.item == "as_val" ) { _pfx0 = "gfl_asv" }
+        if ( _e0.item == "m1a" ) { _pfx0 = "gfl_m14" }
+        if ( _e0.item == "val_heavy" ) { _pfx0 = "gfl_valh" }
+        if ( _e0.item == "m4a1" ) { _pfx0 = "gfl_m4" }
+        if ( _e0.item == "aa12" ) { _pfx0 = "gfl_aa12" }
+        if ( _e0.item == "ak_12" ) { _pfx0 = "gfl_ak12" }
+        if ( _e0.item == "ak_15" ) { _pfx0 = "gfl_ak15" }
+        if ( _e0.item == "ak_74" ) { _pfx0 = "gfl_ak74m" }
+        if ( _e0.item == "ak_74_voss" ) { _pfx0 = "gfl_ak74m" }
+        if ( _e0.item == "santa_ak" ) { _pfx0 = "gfl_ak74m" }
+        if ( _e0.item == "ak_74u_1" ) { _pfx0 = "gfl_ak74u" }
+        if ( _e0.item == "akm" ) { _pfx0 = "gfl_ak47" }
+        if ( _e0.item == "aps" ) { _pfx0 = "gfl_aps" }
+        if ( _e0.item == "sr3mp" ) { _pfx0 = "gfl_sr3mp" }
+        if ( _e0.item == "kbp_9a91" ) { _pfx0 = "gfl_a91" }
+        if ( _e0.item == "ash12" ) { _pfx0 = "gfl_ash12" }
+        if ( _e0.item == "aug" ) { _pfx0 = "gfl_aug" }
+        if ( _e0.item == "aug_9x19" ) { _pfx0 = "gfl_aug" }
+        if ( _e0.item == "fn2000" ) { _pfx0 = "gfl_f2000" }
+        if ( _e0.item == "famas" ) { _pfx0 = "gfl_famas" }
+        if ( _e0.item == "fn57" ) { _pfx0 = "gfl_fn57" }
+        if ( _e0.item == "g36" ) { _pfx0 = "gfl_g36" }
+        if ( _e0.item == "glock_17_1" ) { _pfx0 = "gfl_g17" }
+        if ( _e0.item == "groza_1" ) { _pfx0 = "gfl_groza" }
+        if ( _e0.item == "groza_4" ) { _pfx0 = "gfl_groza" }
+        if ( _e0.item == "m45a1" ) { _pfx0 = "gfl_m1911" }
+        if ( _e0.item == "makarov" ) { _pfx0 = "gfl_makarov" }
+        if ( _e0.item == "mosin" ) { _pfx0 = "gfl_mosin" }
+        if ( _e0.item == "mp5" ) { _pfx0 = "gfl_mp5" }
+        if ( _e0.item == "p90" ) { _pfx0 = "gfl_p90" }
+        if ( _e0.item == "pistol_50bmg" ) { _pfx0 = "gfl_deagle" }
+        if ( _e0.item == "pp19_bizon" ) { _pfx0 = "gfl_pp19" }
+        if ( _e0.item == "pp19_bizon_9x19" ) { _pfx0 = "gfl_vityaz" }
+        if ( _e0.item == "ppsh_41_1" ) { _pfx0 = "gfl_ppsh" }
+        if ( _e0.item == "ppsh_41_rot" ) { _pfx0 = "gfl_ppsh_rot" }
+        if ( _e0.item == "pkm" ) { _pfx0 = "gfl_pk" }
+        if ( _e0.item == "rpk" ) { _pfx0 = "gfl_rpk16" }
+        if ( _e0.item == "saiga12" ) { _pfx0 = "gfl_saiga12" }
+        if ( _e0.item == "scar_h_1" ) { _pfx0 = "gfl_scarh" }
+        if ( _e0.item == "scar_l" ) { _pfx0 = "gfl_scarl" }
+        if ( _e0.item == "skorpion" ) { _pfx0 = "gfl_skorpion" }
+        if ( _e0.item == "spas_12_1" ) { _pfx0 = "gfl_spas12" }
+        if ( _e0.item == "sv98_1" ) { _pfx0 = "gfl_sv98" }
+        if ( _e0.item == "svd" ) { _pfx0 = "gfl_svd" }
+        if ( _e0.item == "ump_1" ) { _pfx0 = "gfl_ump45" }
+        if ( _e0.item == "vector" ) { _pfx0 = "gfl_vector" }
+        if ( _e0.item == "vector_9x19" ) { _pfx0 = "gfl_vector" }
+        if ( _e0.item == "barret_m82" ) { _pfx0 = "gfl_m82a1" }
+        if ( _e0.item == "sks" ) { _pfx0 = "gfl_sks" }
+        if ( _e0.item == "tapco" ) { _pfx0 = "gfl_sks" }
+        if ( _e0.item == "tt_tokarev" ) { _pfx0 = "gfl_tokarev" }
+        if ( _pfx0 != "" ) {
+            _idle = _skin_sprite(_pfx0, "idle")
+            _run = _skin_sprite(_pfx0, "run")
+            _dead = _skin_sprite(_pfx0, "dead")
+        }
+    }
+    while ( _i0 < ArrayLength(_sets0) ) {
+        let _s0 = _sets0[_i0]
+        if ( PlayerSetSpriteSwap(_slot0, SpriteGet(_s0[0]), _idle) ) { _ok0 += 1 }
+        if ( PlayerSetSpriteSwap(_slot0, SpriteGet(_s0[1]), _run) ) { _ok0 += 1 }
+        if ( PlayerSetSpriteSwap(_slot0, SpriteGet(_s0[2]), _dead) ) { _ok0 += 1 }
+        _i0 += 1
+    }
+
+    -- On entering a raid / loading: honour the saved mode.
+    -- (gun mode -> look follows the primary; fixed mode -> the stored skin)
+    EventAssignFunction("enter_raid", func() {
+        FileDataWrite("tdoll_death_overlay", 0)
+        _st_lang = FileDataRead("tdoll_ui_lang", "zh")
+        _st_panel = FileDataRead("tdoll_panel", 0)
+        _st_page = FileDataRead("tdoll_page", 1)
+        _st_other = FileDataRead("tdoll_show_other_armor", 0)
+        _st_mode = FileDataRead("tdoll_mode", "gun")
+        _st_skin = FileDataRead("tdoll_skin", "gfl_m4")
+        _st_last = FileDataRead("tdoll_last_prefix", "gfl_m4")
+        _st_death = 0
+        _st_death_skin = FileDataRead("tdoll_death_skin", "gfl_m4")
+        let _mode = _st_mode
+        let _prefix = "gfl_m4"
+        if ( _mode == "fixed" ) {
+            _prefix = FileDataRead("tdoll_skin", "gfl_m4")
+        } else {
+            let _e = EquipmentGet("primary")
+            if ( _e != undefined ) {
+                                if ( _e.item == "as_val" ) { _prefix = "gfl_asv" }
+                if ( _e.item == "m1a" ) { _prefix = "gfl_m14" }
+                if ( _e.item == "val_heavy" ) { _prefix = "gfl_valh" }
+                if ( _e.item == "m4a1" ) { _prefix = "gfl_m4" }
+                if ( _e.item == "aa12" ) { _prefix = "gfl_aa12" }
+                if ( _e.item == "ak_12" ) { _prefix = "gfl_ak12" }
+                if ( _e.item == "ak_15" ) { _prefix = "gfl_ak15" }
+                if ( _e.item == "ak_74" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "ak_74_voss" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "santa_ak" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "ak_74u_1" ) { _prefix = "gfl_ak74u" }
+                if ( _e.item == "akm" ) { _prefix = "gfl_ak47" }
+                if ( _e.item == "aps" ) { _prefix = "gfl_aps" }
+                if ( _e.item == "sr3mp" ) { _prefix = "gfl_sr3mp" }
+                if ( _e.item == "kbp_9a91" ) { _prefix = "gfl_a91" }
+                if ( _e.item == "ash12" ) { _prefix = "gfl_ash12" }
+                if ( _e.item == "aug" ) { _prefix = "gfl_aug" }
+                if ( _e.item == "aug_9x19" ) { _prefix = "gfl_aug" }
+                if ( _e.item == "fn2000" ) { _prefix = "gfl_f2000" }
+                if ( _e.item == "famas" ) { _prefix = "gfl_famas" }
+                if ( _e.item == "fn57" ) { _prefix = "gfl_fn57" }
+                if ( _e.item == "g36" ) { _prefix = "gfl_g36" }
+                if ( _e.item == "glock_17_1" ) { _prefix = "gfl_g17" }
+                if ( _e.item == "groza_1" ) { _prefix = "gfl_groza" }
+                if ( _e.item == "groza_4" ) { _prefix = "gfl_groza" }
+                if ( _e.item == "m45a1" ) { _prefix = "gfl_m1911" }
+                if ( _e.item == "makarov" ) { _prefix = "gfl_makarov" }
+                if ( _e.item == "mosin" ) { _prefix = "gfl_mosin" }
+                if ( _e.item == "mp5" ) { _prefix = "gfl_mp5" }
+                if ( _e.item == "p90" ) { _prefix = "gfl_p90" }
+                if ( _e.item == "pistol_50bmg" ) { _prefix = "gfl_deagle" }
+                if ( _e.item == "pp19_bizon" ) { _prefix = "gfl_pp19" }
+                if ( _e.item == "pp19_bizon_9x19" ) { _prefix = "gfl_vityaz" }
+                if ( _e.item == "ppsh_41_1" ) { _prefix = "gfl_ppsh" }
+                if ( _e.item == "ppsh_41_rot" ) { _prefix = "gfl_ppsh_rot" }
+                if ( _e.item == "pkm" ) { _prefix = "gfl_pk" }
+                if ( _e.item == "rpk" ) { _prefix = "gfl_rpk16" }
+                if ( _e.item == "saiga12" ) { _prefix = "gfl_saiga12" }
+                if ( _e.item == "scar_h_1" ) { _prefix = "gfl_scarh" }
+                if ( _e.item == "scar_l" ) { _prefix = "gfl_scarl" }
+                if ( _e.item == "skorpion" ) { _prefix = "gfl_skorpion" }
+                if ( _e.item == "spas_12_1" ) { _prefix = "gfl_spas12" }
+                if ( _e.item == "sv98_1" ) { _prefix = "gfl_sv98" }
+                if ( _e.item == "svd" ) { _prefix = "gfl_svd" }
+                if ( _e.item == "ump_1" ) { _prefix = "gfl_ump45" }
+                if ( _e.item == "vector" ) { _prefix = "gfl_vector" }
+                if ( _e.item == "vector_9x19" ) { _prefix = "gfl_vector" }
+                if ( _e.item == "barret_m82" ) { _prefix = "gfl_m82a1" }
+                if ( _e.item == "sks" ) { _prefix = "gfl_sks" }
+                if ( _e.item == "tapco" ) { _prefix = "gfl_sks" }
+                if ( _e.item == "tt_tokarev" ) { _prefix = "gfl_tokarev" }
+            }
+        }
+        FileDataWrite("tdoll_last_prefix", _prefix)
+        _st_last = _prefix
+        let _sp_i = _skin_sprite(_prefix, "idle")
+        let _sp_r = _skin_sprite(_prefix, "run")
+        let _sp_d = _skin_sprite(_prefix, "dead")
+        if ( _sp_i != -1 ) {
+            if ( _sp_r != -1 ) {
+                if ( _sp_d != -1 ) {
+                    let _slot = CoopGetLocalSlot()
+                    PlayerClearSpriteSwaps(_slot)
+                    let _sets = [
+        ["s_arman_idle", "s_arman_move", "s_arman_dead"],
+        ["s_bandit_boss_idle", "s_bandit_boss_run", "s_bandit_boss_dead"],
+        ["s_bandit_boss_outpost_idle", "s_bandit_boss_outpost_run", "s_bandit_boss_outpost_dead"],
+        ["s_bandit_coat_idle", "s_bandit_coat_move", "s_bandit_coat_dead"],
+        ["s_bandit_expert_idle", "s_bandit_expert_run", "s_bandit_expert_dead"],
+        ["s_bandit_master_idle", "s_bandit_master_run", "s_bandit_master_dead"],
+        ["s_bandit_novice_idle", "s_bandit_novice_run", "s_bandit_novice_dead"],
+        ["s_bandit_regular_idle", "s_bandit_regular_run", "s_bandit_regular_dead"],
+        ["s_bandit_scrap_1_idle", "s_bandit_scrap_1_move", "s_bandit_scrap_1_dead"],
+        ["s_bandit_scrap_2_idle", "s_bandit_scrap_2_move", "s_bandit_scrap_2_dead"],
+        ["s_boss_city_idle", "s_boss_city_move", "s_boss_city_dead"],
+        ["s_boss_condo_idle", "s_boss_condo_move", "s_boss_condo_dead"],
+        ["s_boss_rotking_idle", "s_boss_rotking_move", "s_boss_rotking_dead"],
+        ["s_cc_cyclops_idle", "s_cc_cyclops_move", "s_cc_cyclops_dead"],
+        ["s_cc_hazard_idle", "s_cc_hazard_move", "s_cc_hazard_dead"],
+        ["s_cc_heavy_idle", "s_cc_heavy_move", "s_cc_heavy_dead"],
+        ["s_cc_recon_idle", "s_cc_recon_move", "s_cc_recon_dead"],
+        ["s_cc_standard_0_idle", "s_cc_standard_0_move", "s_cc_standard_0_dead"],
+        ["s_cc_standard_1_idle", "s_cc_standard_1_move", "s_cc_standard_1_dead"],
+        ["s_cc_standard_2_idle", "s_cc_standard_2_move", "s_cc_standard_2_dead"],
+        ["s_cc_standard_3_idle", "s_cc_standard_3_move", "s_cc_standard_3_dead"],
+        ["s_ga_cyclops_idle", "s_ga_cyclops_move", "s_ga_cyclops_dead"],
+        ["s_ga_hazard_idle", "s_ga_hazard_move", "s_ga_hazard_dead"],
+        ["s_ga_heavy_idle", "s_ga_heavy_move", "s_ga_heavy_dead"],
+        ["s_ga_recon_idle", "s_ga_recon_move", "s_ga_recon_dead"],
+        ["s_ga_standard_0_idle", "s_ga_standard_0_move", "s_ga_standard_0_dead"],
+        ["s_ga_standard_1_idle", "s_ga_standard_1_move", "s_ga_standard_1_dead"],
+        ["s_ga_standard_2_idle", "s_ga_standard_2_move", "s_ga_standard_2_dead"],
+        ["s_ga_standard_3_idle", "s_ga_standard_3_move", "s_ga_standard_3_dead"],
+        ["s_ghillie_idle", "s_ghillie_run", "s_ghillie_dead"],
+        ["s_horizon_boss_idle", "s_horizon_boss_move", "s_horizon_boss_dead"],
+        ["s_horizon_idle", "s_horizon_move", "s_horizon_dead"],
+        ["s_hunter_coat_idle", "s_hunter_coat_move", "s_hunter_coat_dead"],
+        ["s_hunter_cyclops_idle", "s_hunter_cyclops_move", "s_hunter_cyclops_dead"],
+        ["s_hunter_heavy_idle", "s_hunter_heavy_move", "s_hunter_heavy_dead"],
+        ["s_hunter_recon_idle", "s_hunter_recon_move", "s_hunter_recon_dead"],
+        ["s_hunter_standard_0_idle", "s_hunter_standard_0_move", "s_hunter_standard_0_dead"],
+        ["s_hunter_standard_1_idle", "s_hunter_standard_1_move", "s_hunter_standard_1_dead"],
+        ["s_hunter_standard_2_idle", "s_hunter_standard_2_move", "s_hunter_standard_2_dead"],
+        ["s_hunter_standard_3_idle", "s_hunter_standard_3_move", "s_hunter_standard_3_dead"],
+        ["s_killa_2_idle", "s_killa_2_move", "s_killa_2_dead"],
+        ["s_killa_idle", "s_killa_move", "s_killa_dead"],
+        ["s_pg_end_game_idle", "s_pg_end_game_move", "s_pg_end_game_dead"],
+        ["s_pg_hunter_idle", "s_pg_hunter_move", "s_pg_hunter_dead"],
+        ["s_pg_m1_idle", "s_pg_m1_run", "s_pg_m1_dead"],
+        ["s_pg_m3_idle", "s_pg_m3_run", "s_pg_m3_dead"],
+        ["s_pg_natale_idle", "s_pg_natale_move", "s_pg_natale_dead"],
+        ["s_pg_police_idle", "s_pg_police_move", "s_pg_police_dead"],
+        ["s_pg_scientist_1_idle", "s_pg_scientist_1_run", "s_pg_scientist_1_dead"],
+        ["s_pg_scientist_2_idle", "s_pg_scientist_2_run", "s_pg_scientist_2_dead"],
+        ["s_pg_scientist_3_idle", "s_pg_scientist_3_run", "s_pg_scientist_3_dead"],
+        ["s_pg1_idle", "s_pg1_run", "s_pg1_dead"],
+        ["s_pumpkin_idle", "s_pumpkin_move", "s_pumpkin_dead"],
+        ["s_scientist_hazard_idle", "s_scientist_hazard_move", "s_scientist_hazard_dead"],
+        ["s_seva_idle", "s_seva_move", "s_seva_dead"],
+        ["s_un_1_idle", "s_un_1_move", "s_un_1_dead"],
+        ["s_un_2_idle", "s_un_2_move", "s_un_2_dead"],
+        ["s_un_3_idle", "s_un_3_move", "s_un_3_dead"],
+        ["s_watcher_1_idle", "s_watcher_1_move", "s_watcher_1_dead"],
+        ["s_watcher_2_idle", "s_watcher_2_move", "s_watcher_2_dead"],
+        ["s_watcher_3_idle", "s_watcher_3_move", "s_watcher_3_dead"],
+        ["s_watcher_cyclops_idle", "s_watcher_cyclops_move", "s_watcher_cyclops_dead"],
+        ["s_watcher_devil_idle", "s_watcher_devil_move", "s_watcher_devil_dead"]
+                    ]
+                    let _i = 0
+                    while ( _i < ArrayLength(_sets) ) {
+                        let _s = _sets[_i]
+                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[0]), _sp_i)
+                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[1]), _sp_r)
+                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[2]), _sp_d)
+                        _i += 1
+                    }
+                    _apply_armor_override(_sp_i, _sp_r, _sp_d)
+                }
+            }
+        }
+        if ( CoopIsActive() ) {
+            _publish_my_skin()
+            _apply_all_coop()
+        }
+    })
+
+    EventAssignFunction("enter_hub", func() {
+        FileDataWrite("tdoll_death_overlay", 0)
+        _st_lang = FileDataRead("tdoll_ui_lang", "zh")
+        _st_panel = FileDataRead("tdoll_panel", 0)
+        _st_page = FileDataRead("tdoll_page", 1)
+        _st_other = FileDataRead("tdoll_show_other_armor", 0)
+        _st_mode = FileDataRead("tdoll_mode", "gun")
+        _st_skin = FileDataRead("tdoll_skin", "gfl_m4")
+        _st_last = FileDataRead("tdoll_last_prefix", "gfl_m4")
+        _st_death = 0
+        _st_death_skin = FileDataRead("tdoll_death_skin", "gfl_m4")
+        let _mode = _st_mode
+        let _prefix = "gfl_m4"
+        if ( _mode == "fixed" ) {
+            _prefix = FileDataRead("tdoll_skin", "gfl_m4")
+        } else {
+            let _e = EquipmentGet("primary")
+            if ( _e != undefined ) {
+                if ( _e.item == "as_val" ) { _prefix = "gfl_asv" }
+                if ( _e.item == "m1a" ) { _prefix = "gfl_m14" }
+                if ( _e.item == "val_heavy" ) { _prefix = "gfl_valh" }
+                if ( _e.item == "m4a1" ) { _prefix = "gfl_m4" }
+                if ( _e.item == "aa12" ) { _prefix = "gfl_aa12" }
+                if ( _e.item == "ak_12" ) { _prefix = "gfl_ak12" }
+                if ( _e.item == "ak_15" ) { _prefix = "gfl_ak15" }
+                if ( _e.item == "ak_74" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "ak_74_voss" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "santa_ak" ) { _prefix = "gfl_ak74m" }
+                if ( _e.item == "ak_74u_1" ) { _prefix = "gfl_ak74u" }
+                if ( _e.item == "akm" ) { _prefix = "gfl_ak47" }
+                if ( _e.item == "aps" ) { _prefix = "gfl_aps" }
+                if ( _e.item == "sr3mp" ) { _prefix = "gfl_sr3mp" }
+                if ( _e.item == "kbp_9a91" ) { _prefix = "gfl_a91" }
+                if ( _e.item == "ash12" ) { _prefix = "gfl_ash12" }
+                if ( _e.item == "aug" ) { _prefix = "gfl_aug" }
+                if ( _e.item == "aug_9x19" ) { _prefix = "gfl_aug" }
+                if ( _e.item == "fn2000" ) { _prefix = "gfl_f2000" }
+                if ( _e.item == "famas" ) { _prefix = "gfl_famas" }
+                if ( _e.item == "fn57" ) { _prefix = "gfl_fn57" }
+                if ( _e.item == "g36" ) { _prefix = "gfl_g36" }
+                if ( _e.item == "glock_17_1" ) { _prefix = "gfl_g17" }
+                if ( _e.item == "groza_1" ) { _prefix = "gfl_groza" }
+                if ( _e.item == "groza_4" ) { _prefix = "gfl_groza" }
+                if ( _e.item == "m45a1" ) { _prefix = "gfl_m1911" }
+                if ( _e.item == "makarov" ) { _prefix = "gfl_makarov" }
+                if ( _e.item == "mosin" ) { _prefix = "gfl_mosin" }
+                if ( _e.item == "mp5" ) { _prefix = "gfl_mp5" }
+                if ( _e.item == "p90" ) { _prefix = "gfl_p90" }
+                if ( _e.item == "pistol_50bmg" ) { _prefix = "gfl_deagle" }
+                if ( _e.item == "pp19_bizon" ) { _prefix = "gfl_pp19" }
+                if ( _e.item == "pp19_bizon_9x19" ) { _prefix = "gfl_vityaz" }
+                if ( _e.item == "ppsh_41_1" ) { _prefix = "gfl_ppsh" }
+                if ( _e.item == "ppsh_41_rot" ) { _prefix = "gfl_ppsh_rot" }
+                if ( _e.item == "pkm" ) { _prefix = "gfl_pk" }
+                if ( _e.item == "rpk" ) { _prefix = "gfl_rpk16" }
+                if ( _e.item == "saiga12" ) { _prefix = "gfl_saiga12" }
+                if ( _e.item == "scar_h_1" ) { _prefix = "gfl_scarh" }
+                if ( _e.item == "scar_l" ) { _prefix = "gfl_scarl" }
+                if ( _e.item == "skorpion" ) { _prefix = "gfl_skorpion" }
+                if ( _e.item == "spas_12_1" ) { _prefix = "gfl_spas12" }
+                if ( _e.item == "sv98_1" ) { _prefix = "gfl_sv98" }
+                if ( _e.item == "svd" ) { _prefix = "gfl_svd" }
+                if ( _e.item == "ump_1" ) { _prefix = "gfl_ump45" }
+                if ( _e.item == "vector" ) { _prefix = "gfl_vector" }
+                if ( _e.item == "vector_9x19" ) { _prefix = "gfl_vector" }
+                if ( _e.item == "barret_m82" ) { _prefix = "gfl_m82a1" }
+                if ( _e.item == "sks" ) { _prefix = "gfl_sks" }
+                if ( _e.item == "tapco" ) { _prefix = "gfl_sks" }
+                if ( _e.item == "tt_tokarev" ) { _prefix = "gfl_tokarev" }
+            }
+        }
+        _st_last = _prefix
+        let _sp_i = _skin_sprite(_prefix, "idle")
+        let _sp_r = _skin_sprite(_prefix, "run")
+        let _sp_d = _skin_sprite(_prefix, "dead")
+        if ( _sp_i != -1 and _sp_r != -1 and _sp_d != -1 ) {
+            _apply_armor_override(_sp_i, _sp_r, _sp_d)
+        }
+        if ( CoopIsActive() ) {
+            _publish_my_skin()
+            _apply_all_coop()
+        }
+    })
+
+    EventAssignFunction("player_death", func() {
+        let _mode = _st_mode
+        let _prefix = _st_last
+        if ( _mode == "fixed" ) {
+            _prefix = _st_skin
+        }
+        FileDataWrite("tdoll_death_skin", _prefix)
+        FileDataWrite("tdoll_death_overlay", 1)
+        _st_death_skin = _prefix
+        _st_death = 1
+    })
+
+    -- Gun swapped: only in gun mode.
+    EventAssignFunction("weapon_changed", func(_player, _old_slot, _new_slot, _weapon_id) {
+        let _mode = _st_mode
+        if ( _mode != "fixed" ) {
+            let _prefix = "gfl_m4"
+                        if ( _weapon_id == "as_val" ) { _prefix = "gfl_asv" }
+            if ( _weapon_id == "m1a" ) { _prefix = "gfl_m14" }
+            if ( _weapon_id == "val_heavy" ) { _prefix = "gfl_valh" }
+            if ( _weapon_id == "m4a1" ) { _prefix = "gfl_m4" }
+            if ( _weapon_id == "aa12" ) { _prefix = "gfl_aa12" }
+            if ( _weapon_id == "ak_12" ) { _prefix = "gfl_ak12" }
+            if ( _weapon_id == "ak_15" ) { _prefix = "gfl_ak15" }
+            if ( _weapon_id == "ak_74" ) { _prefix = "gfl_ak74m" }
+            if ( _weapon_id == "ak_74_voss" ) { _prefix = "gfl_ak74m" }
+            if ( _weapon_id == "santa_ak" ) { _prefix = "gfl_ak74m" }
+            if ( _weapon_id == "ak_74u_1" ) { _prefix = "gfl_ak74u" }
+            if ( _weapon_id == "akm" ) { _prefix = "gfl_ak47" }
+            if ( _weapon_id == "aps" ) { _prefix = "gfl_aps" }
+            if ( _weapon_id == "sr3mp" ) { _prefix = "gfl_sr3mp" }
+            if ( _weapon_id == "kbp_9a91" ) { _prefix = "gfl_a91" }
+            if ( _weapon_id == "ash12" ) { _prefix = "gfl_ash12" }
+            if ( _weapon_id == "aug" ) { _prefix = "gfl_aug" }
+            if ( _weapon_id == "aug_9x19" ) { _prefix = "gfl_aug" }
+            if ( _weapon_id == "fn2000" ) { _prefix = "gfl_f2000" }
+            if ( _weapon_id == "famas" ) { _prefix = "gfl_famas" }
+            if ( _weapon_id == "fn57" ) { _prefix = "gfl_fn57" }
+            if ( _weapon_id == "g36" ) { _prefix = "gfl_g36" }
+            if ( _weapon_id == "glock_17_1" ) { _prefix = "gfl_g17" }
+            if ( _weapon_id == "groza_1" ) { _prefix = "gfl_groza" }
+            if ( _weapon_id == "groza_4" ) { _prefix = "gfl_groza" }
+            if ( _weapon_id == "m45a1" ) { _prefix = "gfl_m1911" }
+            if ( _weapon_id == "makarov" ) { _prefix = "gfl_makarov" }
+            if ( _weapon_id == "mosin" ) { _prefix = "gfl_mosin" }
+            if ( _weapon_id == "mp5" ) { _prefix = "gfl_mp5" }
+            if ( _weapon_id == "p90" ) { _prefix = "gfl_p90" }
+            if ( _weapon_id == "pistol_50bmg" ) { _prefix = "gfl_deagle" }
+            if ( _weapon_id == "pp19_bizon" ) { _prefix = "gfl_pp19" }
+            if ( _weapon_id == "pp19_bizon_9x19" ) { _prefix = "gfl_vityaz" }
+            if ( _weapon_id == "ppsh_41_1" ) { _prefix = "gfl_ppsh" }
+            if ( _weapon_id == "ppsh_41_rot" ) { _prefix = "gfl_ppsh_rot" }
+            if ( _weapon_id == "pkm" ) { _prefix = "gfl_pk" }
+            if ( _weapon_id == "rpk" ) { _prefix = "gfl_rpk16" }
+            if ( _weapon_id == "saiga12" ) { _prefix = "gfl_saiga12" }
+            if ( _weapon_id == "scar_h_1" ) { _prefix = "gfl_scarh" }
+            if ( _weapon_id == "scar_l" ) { _prefix = "gfl_scarl" }
+            if ( _weapon_id == "skorpion" ) { _prefix = "gfl_skorpion" }
+            if ( _weapon_id == "spas_12_1" ) { _prefix = "gfl_spas12" }
+            if ( _weapon_id == "sv98_1" ) { _prefix = "gfl_sv98" }
+            if ( _weapon_id == "svd" ) { _prefix = "gfl_svd" }
+            if ( _weapon_id == "ump_1" ) { _prefix = "gfl_ump45" }
+            if ( _weapon_id == "vector" ) { _prefix = "gfl_vector" }
+            if ( _weapon_id == "vector_9x19" ) { _prefix = "gfl_vector" }
+            if ( _weapon_id == "barret_m82" ) { _prefix = "gfl_m82a1" }
+            if ( _weapon_id == "sks" ) { _prefix = "gfl_sks" }
+            if ( _weapon_id == "tapco" ) { _prefix = "gfl_sks" }
+            if ( _weapon_id == "tt_tokarev" ) { _prefix = "gfl_tokarev" }
+            FileDataWrite("tdoll_last_prefix", _prefix)
+            _st_last = _prefix
+            let _sp_i = _skin_sprite(_prefix, "idle")
+            let _sp_r = _skin_sprite(_prefix, "run")
+            let _sp_d = _skin_sprite(_prefix, "dead")
+            if ( _sp_i != -1 ) {
+                if ( _sp_r != -1 ) {
+                    if ( _sp_d != -1 ) {
+                        let _slot = CoopGetLocalSlot()
+                        PlayerClearSpriteSwaps(_slot)
+                        let _sets = [
+        ["s_arman_idle", "s_arman_move", "s_arman_dead"],
+        ["s_bandit_boss_idle", "s_bandit_boss_run", "s_bandit_boss_dead"],
+        ["s_bandit_boss_outpost_idle", "s_bandit_boss_outpost_run", "s_bandit_boss_outpost_dead"],
+        ["s_bandit_coat_idle", "s_bandit_coat_move", "s_bandit_coat_dead"],
+        ["s_bandit_expert_idle", "s_bandit_expert_run", "s_bandit_expert_dead"],
+        ["s_bandit_master_idle", "s_bandit_master_run", "s_bandit_master_dead"],
+        ["s_bandit_novice_idle", "s_bandit_novice_run", "s_bandit_novice_dead"],
+        ["s_bandit_regular_idle", "s_bandit_regular_run", "s_bandit_regular_dead"],
+        ["s_bandit_scrap_1_idle", "s_bandit_scrap_1_move", "s_bandit_scrap_1_dead"],
+        ["s_bandit_scrap_2_idle", "s_bandit_scrap_2_move", "s_bandit_scrap_2_dead"],
+        ["s_boss_city_idle", "s_boss_city_move", "s_boss_city_dead"],
+        ["s_boss_condo_idle", "s_boss_condo_move", "s_boss_condo_dead"],
+        ["s_boss_rotking_idle", "s_boss_rotking_move", "s_boss_rotking_dead"],
+        ["s_cc_cyclops_idle", "s_cc_cyclops_move", "s_cc_cyclops_dead"],
+        ["s_cc_hazard_idle", "s_cc_hazard_move", "s_cc_hazard_dead"],
+        ["s_cc_heavy_idle", "s_cc_heavy_move", "s_cc_heavy_dead"],
+        ["s_cc_recon_idle", "s_cc_recon_move", "s_cc_recon_dead"],
+        ["s_cc_standard_0_idle", "s_cc_standard_0_move", "s_cc_standard_0_dead"],
+        ["s_cc_standard_1_idle", "s_cc_standard_1_move", "s_cc_standard_1_dead"],
+        ["s_cc_standard_2_idle", "s_cc_standard_2_move", "s_cc_standard_2_dead"],
+        ["s_cc_standard_3_idle", "s_cc_standard_3_move", "s_cc_standard_3_dead"],
+        ["s_ga_cyclops_idle", "s_ga_cyclops_move", "s_ga_cyclops_dead"],
+        ["s_ga_hazard_idle", "s_ga_hazard_move", "s_ga_hazard_dead"],
+        ["s_ga_heavy_idle", "s_ga_heavy_move", "s_ga_heavy_dead"],
+        ["s_ga_recon_idle", "s_ga_recon_move", "s_ga_recon_dead"],
+        ["s_ga_standard_0_idle", "s_ga_standard_0_move", "s_ga_standard_0_dead"],
+        ["s_ga_standard_1_idle", "s_ga_standard_1_move", "s_ga_standard_1_dead"],
+        ["s_ga_standard_2_idle", "s_ga_standard_2_move", "s_ga_standard_2_dead"],
+        ["s_ga_standard_3_idle", "s_ga_standard_3_move", "s_ga_standard_3_dead"],
+        ["s_ghillie_idle", "s_ghillie_run", "s_ghillie_dead"],
+        ["s_horizon_boss_idle", "s_horizon_boss_move", "s_horizon_boss_dead"],
+        ["s_horizon_idle", "s_horizon_move", "s_horizon_dead"],
+        ["s_hunter_coat_idle", "s_hunter_coat_move", "s_hunter_coat_dead"],
+        ["s_hunter_cyclops_idle", "s_hunter_cyclops_move", "s_hunter_cyclops_dead"],
+        ["s_hunter_heavy_idle", "s_hunter_heavy_move", "s_hunter_heavy_dead"],
+        ["s_hunter_recon_idle", "s_hunter_recon_move", "s_hunter_recon_dead"],
+        ["s_hunter_standard_0_idle", "s_hunter_standard_0_move", "s_hunter_standard_0_dead"],
+        ["s_hunter_standard_1_idle", "s_hunter_standard_1_move", "s_hunter_standard_1_dead"],
+        ["s_hunter_standard_2_idle", "s_hunter_standard_2_move", "s_hunter_standard_2_dead"],
+        ["s_hunter_standard_3_idle", "s_hunter_standard_3_move", "s_hunter_standard_3_dead"],
+        ["s_killa_2_idle", "s_killa_2_move", "s_killa_2_dead"],
+        ["s_killa_idle", "s_killa_move", "s_killa_dead"],
+        ["s_pg_end_game_idle", "s_pg_end_game_move", "s_pg_end_game_dead"],
+        ["s_pg_hunter_idle", "s_pg_hunter_move", "s_pg_hunter_dead"],
+        ["s_pg_m1_idle", "s_pg_m1_run", "s_pg_m1_dead"],
+        ["s_pg_m3_idle", "s_pg_m3_run", "s_pg_m3_dead"],
+        ["s_pg_natale_idle", "s_pg_natale_move", "s_pg_natale_dead"],
+        ["s_pg_police_idle", "s_pg_police_move", "s_pg_police_dead"],
+        ["s_pg_scientist_1_idle", "s_pg_scientist_1_run", "s_pg_scientist_1_dead"],
+        ["s_pg_scientist_2_idle", "s_pg_scientist_2_run", "s_pg_scientist_2_dead"],
+        ["s_pg_scientist_3_idle", "s_pg_scientist_3_run", "s_pg_scientist_3_dead"],
+        ["s_pg1_idle", "s_pg1_run", "s_pg1_dead"],
+        ["s_pumpkin_idle", "s_pumpkin_move", "s_pumpkin_dead"],
+        ["s_scientist_hazard_idle", "s_scientist_hazard_move", "s_scientist_hazard_dead"],
+        ["s_seva_idle", "s_seva_move", "s_seva_dead"],
+        ["s_un_1_idle", "s_un_1_move", "s_un_1_dead"],
+        ["s_un_2_idle", "s_un_2_move", "s_un_2_dead"],
+        ["s_un_3_idle", "s_un_3_move", "s_un_3_dead"],
+        ["s_watcher_1_idle", "s_watcher_1_move", "s_watcher_1_dead"],
+        ["s_watcher_2_idle", "s_watcher_2_move", "s_watcher_2_dead"],
+        ["s_watcher_3_idle", "s_watcher_3_move", "s_watcher_3_dead"],
+        ["s_watcher_cyclops_idle", "s_watcher_cyclops_move", "s_watcher_cyclops_dead"],
+        ["s_watcher_devil_idle", "s_watcher_devil_move", "s_watcher_devil_dead"]
+                        ]
+                        let _i = 0
+                        while ( _i < ArrayLength(_sets) ) {
+                            let _s = _sets[_i]
+                            PlayerSetSpriteSwap(_slot, SpriteGet(_s[0]), _sp_i)
+                            PlayerSetSpriteSwap(_slot, SpriteGet(_s[1]), _sp_r)
+                            PlayerSetSpriteSwap(_slot, SpriteGet(_s[2]), _sp_d)
+                            _i += 1
+                        }
+                        _apply_armor_override(_sp_i, _sp_r, _sp_d)
+                    }
+                }
+            }
+            if ( CoopIsActive() ) {
+                _publish_my_skin()
+            }
+        }
+    })
+
+    -- Other mods may add custom armour body sprites; override the equipped armour item too.
+    EventAssignFunction("equipment_changed", func(_player, _slot_id, _old_item_id, _new_item_id) {
+        if ( _slot_id == "quick slot 1" or _slot_id == "quick slot 2" or _slot_id == "quick slot 3" or _slot_id == "quick slot 4" or _slot_id == "quick slot 5" or _slot_id == "quick slot 6" ) { return }
+        let _armor = EquipmentGet("armor")
+        let _aid = ""
+        if ( _armor != undefined ) { _aid = _armor.item }
+        if ( _aid == _st_armor_id ) { return }
+        _st_armor_id = _aid
+        if ( _aid == "" ) { return }
+        if ( _st_other != 0 ) { return }
+        if ( _is_vanilla_armor(_aid) ) { return }
+        let _prefix = _st_last
+        if ( _st_mode == "fixed" ) { _prefix = _st_skin }
+        let _sp_i = _skin_sprite(_prefix, "idle")
+        let _sp_r = _skin_sprite(_prefix, "run")
+        let _sp_d = _skin_sprite(_prefix, "dead")
+        if ( _sp_i != -1 and _sp_r != -1 and _sp_d != -1 ) {
+            ItemArmorSetSpriteIdle(_aid, _sp_i)
+            ItemArmorSetSpriteRun(_aid, _sp_r)
+            ItemArmorSetSpriteDead(_aid, _sp_d)
+        }
+    })
+
+    -- Co-op: publish own look and show teammates' T-Doll looks on this machine.
+    EventAssignFunction("coop_session_started", func(_is_host) {
+        _publish_my_skin()
+        _apply_all_coop()
+    })
+
+    EventAssignFunction("coop_roster_changed", func() {
+        _publish_my_skin()
+        _apply_all_coop()
+    })
+
+    EventAssignFunction("coop_player_joined", func(_slot, _name) {
+        if ( _slot != CoopGetLocalSlot() ) {
+            let _pfx = CoopPlayerStateGet(_slot, "tdoll_skin", "gfl_m4")
+            if ( _pfx != "" ) { _apply_slot_skin(_slot, _pfx) }
+        }
+    })
+
+    EventAssignFunction("coop_player_state_changed", func(_slot, _key, _old_value, _new_value) {
+        if ( _key == "bufang.tdollskin:tdoll_skin" and _slot != CoopGetLocalSlot() ) {
+            let _pfx = CoopPlayerStateGet(_slot, "tdoll_skin", "gfl_m4")
+            if ( _pfx != "" ) { _apply_slot_skin(_slot, _pfx) }
+        }
+    })
+
+    -- Closet button + list on the stash screen (draw_gui, 1920x1080 space).
+    EventAssignFunction("draw_gui", func() {
+        if ( StashIsOpen() ) {
+            let _mx = MouseGuiX()
+            let _my = MouseGuiY()
+            let _en = 0
+            if ( _st_lang == "en" ) { _en = 1 }
+
+            -- button
+            let _bx1 = 1712
+            let _by1 = 36
+            let _bx2 = 1888
+            let _by2 = 80
+            let _overBtn = _mx >= _bx1 and _mx <= _bx2 and _my >= _by1 and _my <= _by2
+            let _btnText = "衣橱"
+            if ( _en == 1 ) { _btnText = "Closet" }
+            DrawRectangle(_bx1, _by1, _bx2, _by2, "#2C3442", 0.92)
+            if ( _overBtn ) {
+                DrawRectangle(_bx1, _by1, _bx2, _by2, "#8C7A45", 1)
+            }
+            DrawRectangle(_bx1, _by1, _bx2, _by2, "#D8C27A", 1, true)
+            DrawText((_bx1 + _bx2) / 2, (_by1 + _by2) / 2, _btnText, "#F4EBD0", 1, 1, fa_center, fa_middle)
+
+            let _open = _st_panel
+            let _px1 = 480
+            let _py1 = 160
+            let _px2 = 1440
+            let _py2 = 920
+            let _page = _st_page
+            if ( _page < 1 ) { _page = 1 }
+            if ( _page > _wardrobe_pages ) { _page = _wardrobe_pages }
+            let _prevX1 = _px1 + 660
+            let _prevX2 = _px1 + 784
+            let _nextX1 = _px1 + 800
+            let _nextX2 = _px1 + 924
+            let _navY1 = _py1 + 24
+            let _navY2 = _py1 + 72
+            let _overPrev = _mx >= _prevX1 and _mx <= _prevX2 and _my >= _navY1 and _my <= _navY2
+            let _overNext = _mx >= _nextX1 and _mx <= _nextX2 and _my >= _navY1 and _my <= _navY2
+            let _overPanel = _open == 1 and _mx >= _px1 and _mx <= _px2 and _my >= _py1 and _my <= _py2
+            let _otherArmor = _st_other
+            let _ox1 = _px1 + 200
+            let _ox2 = _px1 + 550
+            let _oy1 = _py1 + 26
+            let _oy2 = _py1 + 66
+            let _overOther = _mx >= _ox1 and _mx <= _ox2 and _my >= _oy1 and _my <= _oy2
+            let _lx1 = _px1 + 780
+            let _lx2 = _px1 + 912
+            let _ly1 = _py1 + 120
+            let _ly2 = _py1 + 160
+            let _overLang = _mx >= _lx1 and _mx <= _lx2 and _my >= _ly1 and _my <= _ly2
+            let _lblCloset = "衣橱"
+            let _lblOtherOff = "其他Mod护甲：关闭"
+            let _lblOtherOn = "其他Mod护甲：显示"
+            let _lblReload = "切换后需重新加载 Mods 或重启游戏生效"
+            let _lblPrev = "上一页"
+            let _lblNext = "下一页"
+            let _lblGun = "随枪切换（换枪换人）"
+            let _lblLang = "EN"
+            let _otherFont = 0.9
+            let _hintFont = 0.78
+            let _navFont = 1.2
+            let _gunFont = 1.2
+            if ( _en == 1 ) {
+                _lblCloset = "Closet"
+                _lblOtherOff = "Other Mod Armor: Off"
+                _lblOtherOn = "Other Mod Armor: On"
+                _lblReload = "Reload Mods or restart game to apply"
+                _lblPrev = "Previous"
+                _lblNext = "Next"
+                _lblGun = "Gun-Linked (skin follows weapon)"
+                _lblLang = "中文"
+                _otherFont = 0.78
+                _hintFont = 0.72
+                _navFont = 0.95
+                _gunFont = 1.05
+            }
+            if ( _open == 1 ) {
+                DrawRectangle(_px1, _py1, _px2, _py2, "#14181F", 0.94)
+                DrawRectangle(_px1, _py1, _px2, _py2, "#D8C27A", 1, true)
+                DrawText(_px1 + 36, _py1 + 24, _lblCloset, "#D8C27A", 1, 1.5)
+
+                -- other mod armour visibility toggle
+                DrawRectangle(_ox1, _oy1, _ox2, _oy2, "#2C3442", 0.92)
+                if ( _overOther ) { DrawRectangle(_ox1, _oy1, _ox2, _oy2, "#8C7A45", 1) }
+                DrawRectangle(_ox1, _oy1, _ox2, _oy2, "#D8C27A", 1, true)
+                let _otherLabel = _lblOtherOff
+                if ( _otherArmor == 1 ) { _otherLabel = _lblOtherOn }
+                DrawText((_ox1 + _ox2) / 2, (_oy1 + _oy2) / 2, _otherLabel, "#F4EBD0", 1, _otherFont, fa_center, fa_middle)
+                DrawText(_ox1, _oy2 + 15, _lblReload, "#A9B6C7", 1, _hintFont, fa_left, fa_middle)
+
+                -- page controls
+                DrawRectangle(_prevX1, _navY1, _prevX2, _navY2, "#2C3442", 0.92)
+                if ( _overPrev and _page > 1 ) { DrawRectangle(_prevX1, _navY1, _prevX2, _navY2, "#8C7A45", 1) }
+                DrawRectangle(_prevX1, _navY1, _prevX2, _navY2, "#D8C27A", 1, true)
+                DrawText((_prevX1 + _prevX2) / 2, (_navY1 + _navY2) / 2, _lblPrev, "#F4EBD0", 1, _navFont, fa_center, fa_middle)
+
+                DrawRectangle(_nextX1, _navY1, _nextX2, _navY2, "#2C3442", 0.92)
+                if ( _overNext and _page < _wardrobe_pages ) { DrawRectangle(_nextX1, _navY1, _nextX2, _navY2, "#8C7A45", 1) }
+                DrawRectangle(_nextX1, _navY1, _nextX2, _navY2, "#D8C27A", 1, true)
+                DrawText((_nextX1 + _nextX2) / 2, (_navY1 + _navY2) / 2, _lblNext, "#F4EBD0", 1, _navFont, fa_center, fa_middle)
+
+                DrawText(_px1 + 610, _py1 + 48, String(_page) + " / " + String(_wardrobe_pages), "#E8E2CE", 1, 1.0, fa_center, fa_middle)
+
+                let _mode = _st_mode
+                let _skin = _st_skin
+
+                -- row 0: gun mode
+                let _r0y1 = _py1 + 108
+                let _r0y2 = _r0y1 + 64
+                let _h0 = _mx >= _px1 + 36 and _mx <= _px2 - 36 and _my >= _r0y1 and _my <= _r0y2 and !(_overLang)
+                DrawRectangle(_px1 + 36, _r0y1, _px2 - 36, _r0y2, "#222A35", 1)
+                DrawRectangle(_px1 + 36, _r0y1, _px2 - 36, _r0y2, "#34404F", 1, true)
+                if ( _mode != "fixed" ) { DrawRectangle(_px1 + 36, _r0y1, _px2 - 36, _r0y2, "#3A4A2E", 1) }
+                if ( _h0 ) { DrawRectangle(_px1 + 36, _r0y1, _px2 - 36, _r0y2, "#586B45", 1) }
+                DrawText(_px1 + 60, _r0y1 + 32, _lblGun, "#F4EBD0", 1, _gunFont, fa_left, fa_middle)
+
+                -- UI language toggle
+                DrawRectangle(_lx1, _ly1, _lx2, _ly2, "#2C3442", 0.94)
+                if ( _overLang ) { DrawRectangle(_lx1, _ly1, _lx2, _ly2, "#586B45", 1) }
+                DrawRectangle(_lx1, _ly1, _lx2, _ly2, "#D8C27A", 1, true)
+                DrawText((_lx1 + _lx2) / 2, (_ly1 + _ly2) / 2, _lblLang, "#F4EBD0", 1, 0.95, fa_center, fa_middle)
+
+                let _start = (_page - 1) * 12
+                let _wi = 0
+                while ( _wi < 12 ) {
+                    let _idx = _start + _wi
+                    if ( _idx < ArrayLength(_wardrobe_all) ) {
+                        let _entry = _wardrobe_all[_idx]
+                        let _pfx = _entry[0]
+                        let _nm = _entry[1]
+                        if ( _en == 1 ) { _nm = _entry[2] }
+                        let _row = _wi // 3
+                        let _col = _wi - _row * 3
+                        let _cx1 = _px1 + 36 + _col * 304
+                        let _cx2 = _cx1 + 280
+                        let _cy1 = _py1 + 208 + _row * 132
+                        let _cy2 = _cy1 + 112
+                        let _hov = _mx >= _cx1 and _mx <= _cx2 and _my >= _cy1 and _my <= _cy2
+                        DrawRectangle(_cx1, _cy1, _cx2, _cy2, "#222A35", 1)
+                        DrawRectangle(_cx1, _cy1, _cx2, _cy2, "#34404F", 1, true)
+                        if ( _mode == "fixed" and _skin == _pfx ) { DrawRectangle(_cx1, _cy1, _cx2, _cy2, "#4A3E5C", 1) }
+                        if ( _hov ) { DrawRectangle(_cx1, _cy1, _cx2, _cy2, "#6A5A85", 1) }
+                        let _fs = 1.2
+                        if ( StringLength(_nm) > 15 ) { _fs = 1.0 }
+                        if ( StringLength(_nm) > 22 ) { _fs = 0.85 }
+                        DrawText((_cx1 + _cx2) / 2, (_cy1 + _cy2) / 2, _nm, "#F4EBD0", 1, _fs, fa_center, fa_middle)
+                    }
+                    _wi += 1
+                }
+            }
+            MouseOverModUi(_overBtn or _overPanel)
+
+            if ( MouseCheckButtonPressed(mb_left) ) {
+                if ( _overBtn ) {
+                    if ( _open == 1 ) { _st_panel = 0 } else { _st_panel = 1 }
+                    FileDataWrite("tdoll_panel", _st_panel)
+                } else {
+                    if ( _open == 1 ) {
+                        if ( _overPanel ) {
+                            if ( _overPrev ) {
+                                if ( _page > 1 ) { _st_page = _page - 1
+                                    FileDataWrite("tdoll_page", _st_page) }
+                            } else {
+                                if ( _overNext ) {
+                                    if ( _page < _wardrobe_pages ) { _st_page = _page + 1
+                                        FileDataWrite("tdoll_page", _st_page) }
+                                } else {
+                                    let _pick = ""
+                                    let _pickMode = ""
+                                    let _r0y1b = _py1 + 108
+                                    let _r0y2b = _r0y1b + 64
+                                    if ( _mx >= _px1 + 36 and _mx <= _px2 - 36 and _my >= _r0y1b and _my <= _r0y2b and !(_overLang) ) { _pickMode = "gun" }
+                                    let _cstart = (_page - 1) * 12
+                                    let _wj = 0
+                                    while ( _wj < 12 ) {
+                                        let _cidx = _cstart + _wj
+                                        if ( _cidx < ArrayLength(_wardrobe_all) ) {
+                                            let _crow = _wj // 3
+                                            let _ccol = _wj - _crow * 3
+                                            let _ccx1 = _px1 + 36 + _ccol * 304
+                                            let _ccx2 = _ccx1 + 280
+                                            let _ccy1 = _py1 + 208 + _crow * 132
+                                            let _ccy2 = _ccy1 + 112
+                                            if ( _mx >= _ccx1 and _mx <= _ccx2 and _my >= _ccy1 and _my <= _ccy2 ) {
+                                                _pickMode = "fixed"
+                                                _pick = _wardrobe_all[_cidx][0]
+                                            }
+                                        }
+                                        _wj += 1
+                                    }
+                                    if ( _pickMode != "" ) {
+                                        if ( _pickMode == "gun" ) {
+                                            _st_mode = "gun"
+                                            FileDataWrite("tdoll_mode", "gun")
+                                            let _e = EquipmentGet("primary")
+                                            _pick = "gfl_m4"
+                                            if ( _e != undefined ) {
+                                        if ( _e.item == "as_val" ) { _pick = "gfl_asv" }
+                                        if ( _e.item == "m1a" ) { _pick = "gfl_m14" }
+                                        if ( _e.item == "val_heavy" ) { _pick = "gfl_valh" }
+                                        if ( _e.item == "m4a1" ) { _pick = "gfl_m4" }
+                                        if ( _e.item == "aa12" ) { _pick = "gfl_aa12" }
+                                        if ( _e.item == "ak_12" ) { _pick = "gfl_ak12" }
+                                        if ( _e.item == "ak_15" ) { _pick = "gfl_ak15" }
+                                        if ( _e.item == "ak_74" ) { _pick = "gfl_ak74m" }
+                                        if ( _e.item == "ak_74_voss" ) { _pick = "gfl_ak74m" }
+                                        if ( _e.item == "santa_ak" ) { _pick = "gfl_ak74m" }
+                                        if ( _e.item == "ak_74u_1" ) { _pick = "gfl_ak74u" }
+                                        if ( _e.item == "akm" ) { _pick = "gfl_ak47" }
+                                        if ( _e.item == "aps" ) { _pick = "gfl_aps" }
+                                        if ( _e.item == "sr3mp" ) { _pick = "gfl_sr3mp" }
+                                        if ( _e.item == "kbp_9a91" ) { _pick = "gfl_a91" }
+                                        if ( _e.item == "ash12" ) { _pick = "gfl_ash12" }
+                                        if ( _e.item == "aug" ) { _pick = "gfl_aug" }
+                                        if ( _e.item == "aug_9x19" ) { _pick = "gfl_aug" }
+                                        if ( _e.item == "fn2000" ) { _pick = "gfl_f2000" }
+                                        if ( _e.item == "famas" ) { _pick = "gfl_famas" }
+                                        if ( _e.item == "fn57" ) { _pick = "gfl_fn57" }
+                                        if ( _e.item == "g36" ) { _pick = "gfl_g36" }
+                                        if ( _e.item == "glock_17_1" ) { _pick = "gfl_g17" }
+                                        if ( _e.item == "groza_1" ) { _pick = "gfl_groza" }
+                                        if ( _e.item == "groza_4" ) { _pick = "gfl_groza" }
+                                        if ( _e.item == "m45a1" ) { _pick = "gfl_m1911" }
+                                        if ( _e.item == "makarov" ) { _pick = "gfl_makarov" }
+                                        if ( _e.item == "mosin" ) { _pick = "gfl_mosin" }
+                                        if ( _e.item == "mp5" ) { _pick = "gfl_mp5" }
+                                        if ( _e.item == "p90" ) { _pick = "gfl_p90" }
+                                        if ( _e.item == "pistol_50bmg" ) { _pick = "gfl_deagle" }
+                                        if ( _e.item == "pp19_bizon" ) { _pick = "gfl_pp19" }
+                                        if ( _e.item == "pp19_bizon_9x19" ) { _pick = "gfl_vityaz" }
+                                        if ( _e.item == "ppsh_41_1" ) { _pick = "gfl_ppsh" }
+                                        if ( _e.item == "ppsh_41_rot" ) { _pick = "gfl_ppsh_rot" }
+                                        if ( _e.item == "pkm" ) { _pick = "gfl_pk" }
+                                        if ( _e.item == "rpk" ) { _pick = "gfl_rpk16" }
+                                        if ( _e.item == "saiga12" ) { _pick = "gfl_saiga12" }
+                                        if ( _e.item == "scar_h_1" ) { _pick = "gfl_scarh" }
+                                        if ( _e.item == "scar_l" ) { _pick = "gfl_scarl" }
+                                        if ( _e.item == "skorpion" ) { _pick = "gfl_skorpion" }
+                                        if ( _e.item == "spas_12_1" ) { _pick = "gfl_spas12" }
+                                        if ( _e.item == "sv98_1" ) { _pick = "gfl_sv98" }
+                                        if ( _e.item == "svd" ) { _pick = "gfl_svd" }
+                                        if ( _e.item == "ump_1" ) { _pick = "gfl_ump45" }
+                                        if ( _e.item == "vector" ) { _pick = "gfl_vector" }
+                                        if ( _e.item == "vector_9x19" ) { _pick = "gfl_vector" }
+                                        if ( _e.item == "barret_m82" ) { _pick = "gfl_m82a1" }
+                                        if ( _e.item == "sks" ) { _pick = "gfl_sks" }
+                                        if ( _e.item == "tapco" ) { _pick = "gfl_sks" }
+                                        if ( _e.item == "tt_tokarev" ) { _pick = "gfl_tokarev" }
+                                            }
+                                            _st_last = _pick
+                                        } else {
+                                            _st_mode = "fixed"
+                                            _st_skin = _pick
+                                            FileDataWrite("tdoll_mode", "fixed")
+                                            FileDataWrite("tdoll_skin", _pick)
+                                        }
+                                        let _sp_i = _skin_sprite(_pick, "idle")
+                                        let _sp_r = _skin_sprite(_pick, "run")
+                                        let _sp_d = _skin_sprite(_pick, "dead")
+                                        if ( _sp_i != -1 ) {
+                                            if ( _sp_r != -1 ) {
+                                                if ( _sp_d != -1 ) {
+                                                    let _slot = CoopGetLocalSlot()
+                                                    PlayerClearSpriteSwaps(_slot)
+                                                    let _sets = [
+        ["s_arman_idle", "s_arman_move", "s_arman_dead"],
+        ["s_bandit_boss_idle", "s_bandit_boss_run", "s_bandit_boss_dead"],
+        ["s_bandit_boss_outpost_idle", "s_bandit_boss_outpost_run", "s_bandit_boss_outpost_dead"],
+        ["s_bandit_coat_idle", "s_bandit_coat_move", "s_bandit_coat_dead"],
+        ["s_bandit_expert_idle", "s_bandit_expert_run", "s_bandit_expert_dead"],
+        ["s_bandit_master_idle", "s_bandit_master_run", "s_bandit_master_dead"],
+        ["s_bandit_novice_idle", "s_bandit_novice_run", "s_bandit_novice_dead"],
+        ["s_bandit_regular_idle", "s_bandit_regular_run", "s_bandit_regular_dead"],
+        ["s_bandit_scrap_1_idle", "s_bandit_scrap_1_move", "s_bandit_scrap_1_dead"],
+        ["s_bandit_scrap_2_idle", "s_bandit_scrap_2_move", "s_bandit_scrap_2_dead"],
+        ["s_boss_city_idle", "s_boss_city_move", "s_boss_city_dead"],
+        ["s_boss_condo_idle", "s_boss_condo_move", "s_boss_condo_dead"],
+        ["s_boss_rotking_idle", "s_boss_rotking_move", "s_boss_rotking_dead"],
+        ["s_cc_cyclops_idle", "s_cc_cyclops_move", "s_cc_cyclops_dead"],
+        ["s_cc_hazard_idle", "s_cc_hazard_move", "s_cc_hazard_dead"],
+        ["s_cc_heavy_idle", "s_cc_heavy_move", "s_cc_heavy_dead"],
+        ["s_cc_recon_idle", "s_cc_recon_move", "s_cc_recon_dead"],
+        ["s_cc_standard_0_idle", "s_cc_standard_0_move", "s_cc_standard_0_dead"],
+        ["s_cc_standard_1_idle", "s_cc_standard_1_move", "s_cc_standard_1_dead"],
+        ["s_cc_standard_2_idle", "s_cc_standard_2_move", "s_cc_standard_2_dead"],
+        ["s_cc_standard_3_idle", "s_cc_standard_3_move", "s_cc_standard_3_dead"],
+        ["s_ga_cyclops_idle", "s_ga_cyclops_move", "s_ga_cyclops_dead"],
+        ["s_ga_hazard_idle", "s_ga_hazard_move", "s_ga_hazard_dead"],
+        ["s_ga_heavy_idle", "s_ga_heavy_move", "s_ga_heavy_dead"],
+        ["s_ga_recon_idle", "s_ga_recon_move", "s_ga_recon_dead"],
+        ["s_ga_standard_0_idle", "s_ga_standard_0_move", "s_ga_standard_0_dead"],
+        ["s_ga_standard_1_idle", "s_ga_standard_1_move", "s_ga_standard_1_dead"],
+        ["s_ga_standard_2_idle", "s_ga_standard_2_move", "s_ga_standard_2_dead"],
+        ["s_ga_standard_3_idle", "s_ga_standard_3_move", "s_ga_standard_3_dead"],
+        ["s_ghillie_idle", "s_ghillie_run", "s_ghillie_dead"],
+        ["s_horizon_boss_idle", "s_horizon_boss_move", "s_horizon_boss_dead"],
+        ["s_horizon_idle", "s_horizon_move", "s_horizon_dead"],
+        ["s_hunter_coat_idle", "s_hunter_coat_move", "s_hunter_coat_dead"],
+        ["s_hunter_cyclops_idle", "s_hunter_cyclops_move", "s_hunter_cyclops_dead"],
+        ["s_hunter_heavy_idle", "s_hunter_heavy_move", "s_hunter_heavy_dead"],
+        ["s_hunter_recon_idle", "s_hunter_recon_move", "s_hunter_recon_dead"],
+        ["s_hunter_standard_0_idle", "s_hunter_standard_0_move", "s_hunter_standard_0_dead"],
+        ["s_hunter_standard_1_idle", "s_hunter_standard_1_move", "s_hunter_standard_1_dead"],
+        ["s_hunter_standard_2_idle", "s_hunter_standard_2_move", "s_hunter_standard_2_dead"],
+        ["s_hunter_standard_3_idle", "s_hunter_standard_3_move", "s_hunter_standard_3_dead"],
+        ["s_killa_2_idle", "s_killa_2_move", "s_killa_2_dead"],
+        ["s_killa_idle", "s_killa_move", "s_killa_dead"],
+        ["s_pg_end_game_idle", "s_pg_end_game_move", "s_pg_end_game_dead"],
+        ["s_pg_hunter_idle", "s_pg_hunter_move", "s_pg_hunter_dead"],
+        ["s_pg_m1_idle", "s_pg_m1_run", "s_pg_m1_dead"],
+        ["s_pg_m3_idle", "s_pg_m3_run", "s_pg_m3_dead"],
+        ["s_pg_natale_idle", "s_pg_natale_move", "s_pg_natale_dead"],
+        ["s_pg_police_idle", "s_pg_police_move", "s_pg_police_dead"],
+        ["s_pg_scientist_1_idle", "s_pg_scientist_1_run", "s_pg_scientist_1_dead"],
+        ["s_pg_scientist_2_idle", "s_pg_scientist_2_run", "s_pg_scientist_2_dead"],
+        ["s_pg_scientist_3_idle", "s_pg_scientist_3_run", "s_pg_scientist_3_dead"],
+        ["s_pg1_idle", "s_pg1_run", "s_pg1_dead"],
+        ["s_pumpkin_idle", "s_pumpkin_move", "s_pumpkin_dead"],
+        ["s_scientist_hazard_idle", "s_scientist_hazard_move", "s_scientist_hazard_dead"],
+        ["s_seva_idle", "s_seva_move", "s_seva_dead"],
+        ["s_un_1_idle", "s_un_1_move", "s_un_1_dead"],
+        ["s_un_2_idle", "s_un_2_move", "s_un_2_dead"],
+        ["s_un_3_idle", "s_un_3_move", "s_un_3_dead"],
+        ["s_watcher_1_idle", "s_watcher_1_move", "s_watcher_1_dead"],
+        ["s_watcher_2_idle", "s_watcher_2_move", "s_watcher_2_dead"],
+        ["s_watcher_3_idle", "s_watcher_3_move", "s_watcher_3_dead"],
+        ["s_watcher_cyclops_idle", "s_watcher_cyclops_move", "s_watcher_cyclops_dead"],
+        ["s_watcher_devil_idle", "s_watcher_devil_move", "s_watcher_devil_dead"]
+                                                    ]
+                                                    let _i = 0
+                                                    while ( _i < ArrayLength(_sets) ) {
+                                                        let _s = _sets[_i]
+                                                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[0]), _sp_i)
+                                                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[1]), _sp_r)
+                                                        PlayerSetSpriteSwap(_slot, SpriteGet(_s[2]), _sp_d)
+                                                        _i += 1
+                                                    }
+                                                    _apply_armor_override(_sp_i, _sp_r, _sp_d)
+                                                }
+                                            }
+                                        }
+                                        _publish_my_skin()
+                                        _st_panel = 0
+                                        FileDataWrite("tdoll_panel", 0)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if ( MouseCheckButtonPressed(mb_left) ) {
+                if ( _open == 1 and _overOther ) {
+                    _st_other = 1 - _st_other
+                    FileDataWrite("tdoll_show_other_armor", _st_other)
+                }
+                if ( _open == 1 and _overLang ) {
+                    if ( _st_lang == "en" ) { _st_lang = "zh" } else { _st_lang = "en" }
+                    FileDataWrite("tdoll_ui_lang", _st_lang)
+                }
+            }
+        }
+
+        if ( GameIsInRaid() ) {
+            if ( _st_death == 1 ) {
+            let _pfx = _st_death_skin
+            let _enD = 0
+            if ( _st_lang == "en" ) { _enD = 1 }
+            let _deathTitle = "行 动 失 败"
+            let _deathCur = "当前外观  "
+            let _deathHint = "按 Enter 或点击右上角可关闭覆盖层"
+            let _deathShow = "显示原版  [Enter]"
+            if ( _enD == 1 ) {
+                _deathTitle = "ACTION FAILED"
+                _deathCur = "Current appearance  "
+                _deathHint = "Press Enter or click the top-right button to close overlay"
+                _deathShow = "Show Original  [Enter]"
+            }
+            let _portrait = _skin_sprite(_pfx, "idle")
+            if ( _portrait == -1 ) { _portrait = SpriteFromKey("gfl_m4_idle") }
+            let _mx = MouseGuiX()
+            let _my = MouseGuiY()
+            let _showX1 = 1430
+            let _showY1 = 84
+            let _showX2 = 1790
+            let _showY2 = 154
+            let _overShow = _mx >= _showX1 and _mx <= _showX2 and _my >= _showY1 and _my <= _showY2
+            if ( _overShow ) { MouseOverModUi(true) }
+            DrawRectangle(0, 0, 1920, 1080, "#05080D", 0.975)
+            DrawRectangle(88, 68, 1832, 1012, "#D8C27A", 1, true)
+            DrawRectangle(112, 92, 1808, 988, "#3B4656", 1, true)
+            DrawText(132, 110, "T-DOLL SKIN / SETTLEMENT", "#8FA2B8", 1, 1.0, fa_left, fa_middle)
+            DrawText(960, 188, _deathTitle, "#E8DFC8", 1, 2.5, fa_center, fa_middle)
+            DrawText(960, 254, "DEAD IN ACTION", "#9B6A6A", 1, 1.15, fa_center, fa_middle)
+            DrawRectangle(750, 292, 1170, 756, "#0B1119", 0.96)
+            DrawRectangle(750, 292, 1170, 756, "#D8C27A", 1, true)
+            DrawRectangle(762, 304, 1158, 744, "#2A3442", 1, true)
+            if ( _portrait != -1 ) {
+                DrawSpriteExt(_portrait, 0, 960, 526, 20, 20, 0, 16777215, 1)
+            }
+            DrawText(960, 800, _deathCur + StringUpper(StringReplace(_pfx, "gfl_", "")), "#E8DFC8", 1, 1.35, fa_center, fa_middle)
+            DrawText(960, 846, _deathHint, "#7F8C9C", 1, 1.0, fa_center, fa_middle)
+            DrawRectangle(_showX1, _showY1, _showX2, _showY2, "#2C3442", 0.92)
+            if ( _overShow ) { DrawRectangle(_showX1, _showY1, _showX2, _showY2, "#8C7A45", 1) }
+            DrawRectangle(_showX1, _showY1, _showX2, _showY2, "#D8C27A", 1, true)
+            DrawText((_showX1 + _showX2) / 2, (_showY1 + _showY2) / 2, _deathShow, "#F4EBD0", 1, 1.15, fa_center, fa_middle)
+            if ( MouseCheckButtonPressed(mb_left) ) {
+                if ( _overShow ) {
+                    _st_death = 0
+                    FileDataWrite("tdoll_death_overlay", 0)
+                }
+            }
+            if ( KeyboardCheckPressed(vk_enter) ) {
+                _st_death = 0
+                FileDataWrite("tdoll_death_overlay", 0)
+            }
+            let _cursor = SpriteGet("s_mouse")
+            DrawSpriteExt(_cursor, 0, _mx, _my, 1, 1, 0, 16777215, 1)
+        }
+        }
+    })
+
+    -- Downed / dying: hide the vanilla body and draw ours.
+    FilterAssignFunction("player_draw_body", func(_visible, _player, _slot) {
+        if ( _slot == CoopGetLocalSlot() ) {
+            if ( PlayerGetHP() <= 0 ) {
+                return false
+            }
+        }
+        return _visible
+    })
+
+    EventAssignFunction("player_draw", func(_player, _slot) {
+        if ( _slot == CoopGetLocalSlot() ) {
+            if ( PlayerGetHP() <= 0 ) {
+                let _mode = _st_mode
+                let _prefix = "gfl_m4"
+                if ( _mode == "fixed" ) {
+                    _prefix = _st_skin
+                } else {
+                    let _e = EquipmentGet("primary")
+                    if ( _e != undefined ) {
+                                                if ( _e.item == "as_val" ) { _prefix = "gfl_asv" }
+                        if ( _e.item == "m1a" ) { _prefix = "gfl_m14" }
+                        if ( _e.item == "val_heavy" ) { _prefix = "gfl_valh" }
+                        if ( _e.item == "m4a1" ) { _prefix = "gfl_m4" }
+                        if ( _e.item == "aa12" ) { _prefix = "gfl_aa12" }
+                        if ( _e.item == "ak_12" ) { _prefix = "gfl_ak12" }
+                        if ( _e.item == "ak_15" ) { _prefix = "gfl_ak15" }
+                        if ( _e.item == "ak_74" ) { _prefix = "gfl_ak74m" }
+                        if ( _e.item == "ak_74_voss" ) { _prefix = "gfl_ak74m" }
+                        if ( _e.item == "santa_ak" ) { _prefix = "gfl_ak74m" }
+                        if ( _e.item == "ak_74u_1" ) { _prefix = "gfl_ak74u" }
+                        if ( _e.item == "akm" ) { _prefix = "gfl_ak47" }
+                        if ( _e.item == "aps" ) { _prefix = "gfl_aps" }
+                        if ( _e.item == "sr3mp" ) { _prefix = "gfl_sr3mp" }
+                        if ( _e.item == "kbp_9a91" ) { _prefix = "gfl_a91" }
+                        if ( _e.item == "ash12" ) { _prefix = "gfl_ash12" }
+                        if ( _e.item == "aug" ) { _prefix = "gfl_aug" }
+                        if ( _e.item == "aug_9x19" ) { _prefix = "gfl_aug" }
+                        if ( _e.item == "fn2000" ) { _prefix = "gfl_f2000" }
+                        if ( _e.item == "famas" ) { _prefix = "gfl_famas" }
+                        if ( _e.item == "fn57" ) { _prefix = "gfl_fn57" }
+                        if ( _e.item == "g36" ) { _prefix = "gfl_g36" }
+                        if ( _e.item == "glock_17_1" ) { _prefix = "gfl_g17" }
+                        if ( _e.item == "groza_1" ) { _prefix = "gfl_groza" }
+                        if ( _e.item == "groza_4" ) { _prefix = "gfl_groza" }
+                        if ( _e.item == "m45a1" ) { _prefix = "gfl_m1911" }
+                        if ( _e.item == "makarov" ) { _prefix = "gfl_makarov" }
+                        if ( _e.item == "mosin" ) { _prefix = "gfl_mosin" }
+                        if ( _e.item == "mp5" ) { _prefix = "gfl_mp5" }
+                        if ( _e.item == "p90" ) { _prefix = "gfl_p90" }
+                        if ( _e.item == "pistol_50bmg" ) { _prefix = "gfl_deagle" }
+                        if ( _e.item == "pp19_bizon" ) { _prefix = "gfl_pp19" }
+                        if ( _e.item == "pp19_bizon_9x19" ) { _prefix = "gfl_vityaz" }
+                        if ( _e.item == "ppsh_41_1" ) { _prefix = "gfl_ppsh" }
+                        if ( _e.item == "ppsh_41_rot" ) { _prefix = "gfl_ppsh_rot" }
+                        if ( _e.item == "pkm" ) { _prefix = "gfl_pk" }
+                        if ( _e.item == "rpk" ) { _prefix = "gfl_rpk16" }
+                        if ( _e.item == "saiga12" ) { _prefix = "gfl_saiga12" }
+                        if ( _e.item == "scar_h_1" ) { _prefix = "gfl_scarh" }
+                        if ( _e.item == "scar_l" ) { _prefix = "gfl_scarl" }
+                        if ( _e.item == "skorpion" ) { _prefix = "gfl_skorpion" }
+                        if ( _e.item == "spas_12_1" ) { _prefix = "gfl_spas12" }
+                        if ( _e.item == "sv98_1" ) { _prefix = "gfl_sv98" }
+                        if ( _e.item == "svd" ) { _prefix = "gfl_svd" }
+                        if ( _e.item == "ump_1" ) { _prefix = "gfl_ump45" }
+                        if ( _e.item == "vector" ) { _prefix = "gfl_vector" }
+                        if ( _e.item == "vector_9x19" ) { _prefix = "gfl_vector" }
+                        if ( _e.item == "barret_m82" ) { _prefix = "gfl_m82a1" }
+                        if ( _e.item == "sks" ) { _prefix = "gfl_sks" }
+                        if ( _e.item == "tapco" ) { _prefix = "gfl_sks" }
+                        if ( _e.item == "tt_tokarev" ) { _prefix = "gfl_tokarev" }
+                    }
+                }
+                let _dead_sprite = _skin_sprite(_prefix, "dead")
+                if ( _dead_sprite == -1 ) { _dead_sprite = SpriteFromKey("gfl_m4_dead") }
+                if ( _dead_sprite != -1 ) {
+                    DrawSpriteExt(_dead_sprite, 0, _player.x, _player.y, 1, 1, 0, 16777215, 1)
+                }
+            }
+        }
+    })
+}

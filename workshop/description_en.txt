@@ -1,0 +1,24 @@
+T-Doll Wardrobe
+
+A free cosmetic skin mod for ZERO Sievert that replaces the player's 16×16 sprite with 45 chibi-style T-Doll looks inspired by Girls' Frontline. Every skin has been redrawn from official reference artwork, with hair, accessories, eye color, and outfit palettes corrected per character. Each skin includes idle, running, and downed frames.
+
+Coverage: This collection includes 45 T-Doll looks matched to weapons that have corresponding characters in Girls' Frontline. Not every weapon in ZERO Sievert has a matching T-Doll, so weapons without an applicable character are not covered by this mod. This is a selected roster of 45 available matches, not a full weapon replacement set.
+
+Open the Closet panel from the stash screen to browse all 45 base looks. Base skins are sorted alphabetically by their in-game display names and presented in a 3×4 grid across 4 pages. v0.12 adds character pack support: installed packs append their skins to the end of the Closet and add pages automatically. Two selection modes are available:
+
+- Gun-linked mode: the active skin automatically matches the currently held primary weapon.
+- Fixed mode: choose a skin in the Closet and keep it regardless of the equipped weapon.
+
+The Closet now includes an Other Mod Armor toggle. When off, only this mod's T-Doll appearance is shown; when on, other mods' armor appearances are allowed. Changing this option takes effect after reloading mods from the Mods menu or restarting the game.
+
+The Closet also includes an EN / 中文 language button to switch the UI language; changes apply immediately and are saved. Chinese is used by default.
+
+The current version also includes a custom death-summary overlay with a visible pointer. Press Enter or click the top-right “Show Original [Enter]” button to dismiss the overlay and view the original screen.
+
+This mod is visual-only. It does not change stats, loot, or gameplay. In co-op, every player needs the same version installed; teammates' idle and running T-Doll appearances are synchronized from each player's current selection. It is a fan-made, non-commercial project and is not affiliated with the official ZERO Sievert or Girls' Frontline teams. All original characters and settings remain the property of their respective rights holders.
+
+Current version: v0.12.2
+
+AI disclosure: AI tools were used to assist with artwork generation, pixel redrawing, scripting, and mod logic. Final content was directed, reviewed, corrected, integrated, and tested by the author.
+
+Compatibility notice: This mod has not been fully tested for compatibility with other mods, and co-op appearance sync does not yet cover every situation (for example, downed or dead teammates and other mods' custom armor). If you encounter compatibility issues, co-op problems, or any other issues, please leave a comment below.

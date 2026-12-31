@@ -1,0 +1,21 @@
+ScriptExecute("scripts/gflx_demo.script")
+
+-- Register this character pack with T-Doll Wardrobe v0.12.2+.
+EventAssignFunction("enter_hub", func() {
+    let _reg = ScriptGet("TDollWardrobe_RegisterPack_v1")
+    if ( _reg != undefined ) {
+        _reg({
+            id: "demo.tdoll.pack",
+            skins: [
+                {
+                    prefix: "gflx_demo",
+                    name_zh: "测试角色",
+                    name_en: "Demo Character",
+                    idle: SpriteFromKey("gflx_demo_idle"),
+                    run: SpriteFromKey("gflx_demo_run"),
+                    dead: SpriteFromKey("gflx_demo_dead")
+                }
+            ]
+        })
+    }
+})

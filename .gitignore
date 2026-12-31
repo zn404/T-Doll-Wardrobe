@@ -1,0 +1,14 @@
+# Local / temporary files
+*.tmp
+*.log
+*.bak
+Thumbs.db
+.DS_Store
+
+# Local build caches
+__pycache__/
+*.pyc
+
+# Local release artifacts
+release/
+*.zip
